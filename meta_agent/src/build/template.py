@@ -287,6 +287,12 @@ v39 changes tasks/001-start.md, one sentence of CLAUDE.md, TEMPLATE.json and the
     checks_call the builder refuses an error code that spells its tool's name otherwise than the
     runner does, and an expected error that names no code where its tool has more than one of that
     category (bundle.checks_call_problems).
+v40 carries the grade table: the build copies the builder's table into envelope/grades.json (TEMPLATE.json
+    grade_table; bundle check B19; dft-14) and src/grade.py derives a grade from it, so that a bundle
+    standing alone states none; classify-knowledge names a maker's reference output prior_run, computed.
+    src/engine_wait.py takes stdin_path, a file of the run's folder an engine reads as its terminal
+    input (gmx-28), and src/validate_tasks.py gives a task of several fields each field's agreement
+    and no headline across units (gmx-32; the builder's report likewise, src/validate/gate.py).
 
 A version is materialized by the Designer when it builds, and by nothing
 else: a folder under templates/ made by hand from a tree that then
@@ -327,8 +333,9 @@ SOURCES = {"v1": os.path.join(HERE, "template_v1"), "v2": os.path.join(HERE, "te
            "v36": os.path.join(HERE, "template_v36"),
            "v37": os.path.join(HERE, "template_v37"),
            "v38": os.path.join(HERE, "template_v38"),
-           "v39": os.path.join(HERE, "template_v39")}
-LATEST = "v39"
+           "v39": os.path.join(HERE, "template_v39"),
+           "v40": os.path.join(HERE, "template_v40")}
+LATEST = "v40"
 SOURCE = SOURCES[LATEST]
 
 

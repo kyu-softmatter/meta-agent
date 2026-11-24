@@ -1257,6 +1257,12 @@ def compose(template_path, bundle_path, fill, tools, capabilities, envelope, int
         cards.write_text(readme, render(cards.read_text(readme), {n: rfill[n] for n in readme_names}))
     for name, content in envelope.items():
         cards.write_json(os.path.join(bundle_path, "envelope", name + ".json"), content)
+    grade_table = (cards.load_json(meta).get("grade_table") if os.path.isfile(meta) else None)
+    if grade_table:
+        # the grade table as the builder holds it at this build, so that the bundle standing alone derives a grade and
+        # states none (template v40; dft-14, bundle check B19; the person, 2026-11-23, "Yes, carry a copy")
+        from ..parameters import GRADES_PATH
+        cards.write_json(os.path.join(bundle_path, *grade_table.split("/")), cards.load_json(GRADES_PATH))
     for t in tools:
         tdir = os.path.join(bundle_path, "tools", t["name"])
         cards.write_json(os.path.join(tdir, "tool.json"), t["contract"])

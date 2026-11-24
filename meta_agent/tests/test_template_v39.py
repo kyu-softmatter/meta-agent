@@ -149,7 +149,7 @@ class TheStartTask(unittest.TestCase):
 
 class TheVersion(unittest.TestCase):
     def test_v39_is_the_latest_and_changes_its_start_task_one_sentence_and_its_card(self):
-        self.assertEqual(template_mod.LATEST, "v39")
+        self.assertIn("v39", template_mod.SOURCES)                  # v40 is the latest since a bundle carries the grade table
         self.assertEqual(sorted(set(cards.tree_files(NEW_V)) ^ set(cards.tree_files(OLD_V))), [])
         both = set(cards.tree_files(OLD_V)) & set(cards.tree_files(NEW_V))
         changed = sorted(r for r in both if cards.sha256_file(os.path.join(OLD_V, r)) != cards.sha256_file(os.path.join(NEW_V, r)))

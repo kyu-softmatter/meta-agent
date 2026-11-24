@@ -256,7 +256,11 @@ def agreement_runs(t):
 def measured_words(t):
     if "measured" not in t:
         return ""
-    words = "; it ran and measured %s against the reference %s, agreement %s" % (t.get("measured"), t.get("reference"), t.get("agreement"))
+    by_field = t.get("agreement_by_field")
+    # a task of several fields has each field's agreement and none for the task (template v40, gmx-32)
+    agreed = ("agreement by field " + ", ".join("%s %s" % (f, by_field[f]) for f in sorted(by_field))
+              if isinstance(by_field, dict) and by_field else "agreement %s" % (t.get("agreement"),))
+    words = "; it ran and measured %s against the reference %s, %s" % (t.get("measured"), t.get("reference"), agreed)
     skills = sorted({run["skill"] for _, run in agreement_runs(t)})
     if skills:
         words += ", given by %s" % ", ".join(skills)
