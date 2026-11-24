@@ -287,12 +287,31 @@ v39 changes tasks/001-start.md, one sentence of CLAUDE.md, TEMPLATE.json and the
     checks_call the builder refuses an error code that spells its tool's name otherwise than the
     runner does, and an expected error that names no code where its tool has more than one of that
     category (bundle.checks_call_problems).
-v40 carries the grade table: the build copies the builder's table into envelope/grades.json (TEMPLATE.json
-    grade_table; bundle check B19; dft-14) and src/grade.py derives a grade from it, so that a bundle
-    standing alone states none; classify-knowledge names a maker's reference output prior_run, computed.
-    src/engine_wait.py takes stdin_path, a file of the run's folder an engine reads as its terminal
-    input (gmx-28), and src/validate_tasks.py gives a task of several fields each field's agreement
-    and no headline across units (gmx-32; the builder's report likewise, src/validate/gate.py).
+v40, v41 and v42 bring onto v39 what the macbook computer's line had numbered v35, v36 and v37 while the office
+    computer's line wrote v35 to v39 above. The two lines were merged on 2026-11-23; the office's numbers, pushed first,
+    stay, and the macbook's three trees are kept under templates/ as the builds made from them name them
+    (agent@37150aba223f, agent@b52c0875253c, agent@316f0fba00be). Each step is the macbook's change, file by file,
+    merged onto the tree before it.
+
+v40 changes one script and the text so that an agent can be a member of a hub agent (tasks/033): src/handover.py
+    passes over an envelope that carried an assignment or a result in receive (v39 refuses it and stops), lists the
+    assignments a hub sent, and writes a result card answering one, quoting a hand-over card the agent wrote or a tool
+    result field that envelope/results.json declares, with the grade the build derived, and holding what it cannot
+    answer. Every build of this version writes envelope/results.json and makes outbox/, inbox/ and received/
+    (handovers.results_declaration), and copies the grade table to envelope/grades.json, which bundle check B19 asks
+    of a bundle of v40 or later (dft-14; grades_file). No script of the bundle reads the copy yet.
+
+v41 changes two scripts, CLAUDE.md and TEMPLATE.json (tasks/034, the first hand-over whose producer computes in its
+    engine's own units): src/handover.py write takes a hand-over read off a chain of steps the build declares, each a
+    library skill whose record the session names with --step, each step's declared inputs checked against a field of the
+    tool results, an earlier step's output, the registry's entry of a unit or the unit a person confirmed an engine unit
+    stands for (handovers.py); a value leaves the engine's own unit only through such a scale, by unit_convert@v2.
+
+v42 changes two scripts, CLAUDE.md, run-skill and TEMPLATE.json (tasks/034, after its first test standing alone;
+    rheo-4, rheo-5, bd-3): a result quotes a series the build declared, with the unit of each part; src/run_tool.py
+    checks an array output item by item and keeps an output with --out, whole, never as an empty file; the build gives
+    a row, the person's, to each input of a skill the request named that nothing in the bundle gives
+    (skill_inputs.py), and refuses one it cannot.
 
 A version is materialized by the Designer when it builds, and by nothing
 else: a folder under templates/ made by hand from a tree that then
@@ -334,9 +353,19 @@ SOURCES = {"v1": os.path.join(HERE, "template_v1"), "v2": os.path.join(HERE, "te
            "v37": os.path.join(HERE, "template_v37"),
            "v38": os.path.join(HERE, "template_v38"),
            "v39": os.path.join(HERE, "template_v39"),
-           "v40": os.path.join(HERE, "template_v40")}
-LATEST = "v40"
+           "v40": os.path.join(HERE, "template_v40"),
+           "v41": os.path.join(HERE, "template_v41"),
+           "v42": os.path.join(HERE, "template_v42")}
+LATEST = "v42"
 SOURCE = SOURCES[LATEST]
+
+# The trees the macbook computer's line built from under the numbers v35, v36 and v37, before the two computers' lines
+# were merged on 2026-11-23 and those numbers stayed the office's. No build is made from them again: what they added is
+# in v40, v41 and v42. They are kept because builds name them by hash (agent@37150aba223f, agent@b52c0875253c,
+# agent@316f0fba00be), and a build's template stays as the build was made.
+KEPT = {"macbook-v35": os.path.join(HERE, "template_macbook_v35"),
+        "macbook-v36": os.path.join(HERE, "template_macbook_v36"),
+        "macbook-v37": os.path.join(HERE, "template_macbook_v37")}
 
 
 def template_hash(root=SOURCE):

@@ -39,10 +39,6 @@ A call whose run may last longer than one command of the session may is started 
 
 The pair is put together from what each states, not from a file's name or the last value printed. Before the agreement skill is run on it, run the skill whose sentence in `CLAUDE.md` says it judges whether two values are of one measurand, with the conditions the tool's output and the reference state and how each run ended, and the ends a row hands it. Report its answer with the pair. A pair it calls `different` has no agreement: report the pair, the answer and why. A pair it calls `undecided` is reported with its agreement and with what the skill says would settle it. Hand the agreement skill each value as the text it was printed as, where you have it.
 
-## When a value you report needs its grade
-
-Settle its kind of source and its kind of value first (`classify-knowledge`). Then derive the grade from the grade table with `python src/grade.py <source> <value_kind>`, adding `--inputs` and the grades of the values a computed one came from. Report what the script printed: the grade and the table's row, or why the table refuses one. Never write a grade it did not print.
-
 ## When a task has you make a replay item's call
 
 Make the call through the runner, as above, with the item's `call.input` as the input. Do not compare what came back with the item's `expected` by eye: `python src/replay.py` makes the same call and makes that comparison, and prints one line per item. Report what your call printed beside the line the script printed for that item.

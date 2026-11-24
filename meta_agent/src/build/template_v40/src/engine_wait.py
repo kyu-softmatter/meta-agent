@@ -254,7 +254,7 @@ def _tail(path):
 
 
 def run(argv, cwd=None, env=None, budget_s=None, stall_s=None, progress=(), stop_markers=(), poll_s=2.0, grace_s=120.0,
-        stdout_path=None, stderr_path=None, n_processes=None, launcher=None, watch=None, stdin_path=None):
+        stdout_path=None, stderr_path=None, n_processes=None, launcher=None, watch=None):
     """Start argv in a process group of its own and wait for it; on n_processes through the launcher, where a count is
     given (see launched()). Returns a record:
 
@@ -262,15 +262,9 @@ def run(argv, cwd=None, env=None, budget_s=None, stall_s=None, progress=(), stop
     killed_by_call), signal (its name, or None), gave_up (None, budget or stalled), running_s, paused_s, stop_marker
     (the first of stop_markers the output shows, or None), stdout and stderr (the text, where no path was given for
     it; else None, and the path is in stdout_path or stderr_path), watched (the folders watched) and written (the files
-    new or changed under them, see written(); None where no folder was watched), and stdin_path. A log path that exists
-    is never opened: it raises FileExistsError, since a log is never written over.
-
-    stdin_path is a file the engine reads as its terminal input, for an engine that asks there for a choice (a group,
-    a term), kept in the run's folder so that what it was answered stays with the run; with none, the engine reads no
-    terminal input (v40, gmx-28). A path that is not a file raises FileNotFoundError before anything starts."""
+    new or changed under them, see written(); None where no folder was watched). A log path that exists is never
+    opened: it raises FileExistsError, since a log is never written over."""
     argv = launched(argv, n_processes, launcher)
-    if stdin_path is not None and not os.path.isfile(stdin_path):
-        raise FileNotFoundError("stdin_path is not a file: %s" % stdin_path)
     watched = [os.path.abspath(w) for w in watch] if watch else None
     before = _files(watched) if watched else None
     if stdout_path and stderr_path and os.path.abspath(stdout_path) == os.path.abspath(stderr_path):
@@ -284,13 +278,8 @@ def run(argv, cwd=None, env=None, budget_s=None, stall_s=None, progress=(), stop
             f.close()
         raise
     started = time.monotonic()
-    given = open(stdin_path, "rb") if stdin_path is not None else subprocess.DEVNULL
-    try:
-        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=given, stdout=outs["stdout"], stderr=outs["stderr"],
-                                start_new_session=(os.name == "posix"))
-    finally:
-        if stdin_path is not None:
-            given.close()
+    proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=outs["stdout"], stderr=outs["stderr"],
+                            start_new_session=(os.name == "posix"))
     running_s = paused_s = 0.0
     last = started
     seen, quiet_since = _signature(progress), 0.0
@@ -342,8 +331,7 @@ def run(argv, cwd=None, env=None, budget_s=None, stall_s=None, progress=(), stop
             "gave_up": gave_up, "running_s": round(running_s, 3), "paused_s": round(paused_s, 3),
             "budget_s": budget_s, "stall_s": stall_s, "stop_marker": marker,
             "stdout": text["stdout"], "stderr": text["stderr"], "stdout_path": stdout_path, "stderr_path": stderr_path,
-            "watched": watched, "written": written(before, _files(watched), cwd) if watched else None,
-            "stdin_path": stdin_path}
+            "watched": watched, "written": written(before, _files(watched), cwd) if watched else None}
 
 
 def stopped(result):

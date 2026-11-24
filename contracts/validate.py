@@ -305,6 +305,48 @@ def check2(cards, c, report, tree):
                     label, n["grade"], derived, str(n["source"]).split(":", 1)[0], n["value_kind"]))
             if isinstance(n["source"], str) and n["source"].startswith("calibration:") and not n.get("expires"):
                 report.fail(2, r, "%s: a calibration number needs expires" % label)
+        check2_series(data, c, report, r, forbidden_g, forbidden_vk)
+
+
+def check2_series(data, c, report, r, forbidden_g, forbidden_vk):
+    """A series is judged as a number is (tasks/034, rheo-4): every part's unit is in contracts/units.json, every
+    point holds one number per part, and its grade is the one derived from (source, value_kind)."""
+    for i, s in enumerate(data.get("series") or []):
+        if not isinstance(s, dict):
+            report.fail(2, r, "series[%d]: not an object" % i)
+            continue
+        missing = [k for k in ("name", "parts", "points", "source", "grade", "value_kind") if k not in s]
+        if missing:
+            report.fail(2, r, "series[%d]: missing %s" % (i, ", ".join(missing)))
+            continue
+        label = "series[%d] (%s)" % (i, s.get("name"))
+        parts = s["parts"] if isinstance(s["parts"], list) else []
+        if not parts:
+            report.fail(2, r, "%s: no parts" % label)
+        for j, p in enumerate(parts):
+            unit = p.get("unit") if isinstance(p, dict) else None
+            if unit not in c.units:
+                report.fail(2, r, "%s: part %d's unit %r is not in contracts/units.json" % (label, j, unit))
+        points = s["points"] if isinstance(s["points"], list) else []
+        if not points:
+            report.fail(2, r, "%s: no points" % label)
+        for k, pt in enumerate(points):
+            if not isinstance(pt, list) or len(pt) != len(parts) \
+                    or any(not isinstance(v, (int, float)) or isinstance(v, bool) for v in pt):
+                report.fail(2, r, "%s: point %d is not %d numbers, one per part" % (label, k, len(parts)))
+                break
+        if s["value_kind"] in forbidden_vk:
+            report.fail(2, r, "%s: value_kind %r enters no card" % (label, s["value_kind"]))
+            continue
+        if s["grade"] in forbidden_g:
+            report.fail(2, r, "%s: grade %s enters no card" % (label, s["grade"]))
+            continue
+        derived, why = c.derive_grade(s["source"], s["value_kind"])
+        if derived is None:
+            report.fail(2, r, "%s: %s" % (label, why))
+        elif derived != s["grade"]:
+            report.fail(2, r, "%s: grade %s stated, %s derived from (%s, %s)" % (
+                label, s["grade"], derived, str(s["source"]).split(":", 1)[0], s["value_kind"]))
 
 
 # ----------------------------------------------------------------------------
@@ -876,6 +918,42 @@ def _hub_root(folder):
     return data if isinstance(data, dict) and data.get("card") == "hub_members" else None
 
 
+def _hub_question_revisions(hub, qid):
+    """{revision: card} of one question in a hub's question/."""
+    out = {}
+    qdir = os.path.join(hub, "question")
+    for qn in sorted(os.listdir(qdir)) if os.path.isdir(qdir) else []:
+        try:
+            q = load_json(os.path.join(qdir, qn))
+        except (ValueError, UnicodeDecodeError, OSError):
+            continue
+        if isinstance(q, dict) and q.get("card") == "hub_question" and q.get("id") == qid:
+            out[q.get("revision")] = q
+    return out
+
+
+def _check25_hub_question(path, data, r, report):
+    """Once the person has agreed to a question's list, a later revision keeps the question, its items, its list
+    and the agreement, and only appends the person's later words (the person, 2026-11-21, 'Append to the question
+    (Recommended)'; hub-3)."""
+    rev = data.get("revision")
+    if not isinstance(rev, int) or rev < 2:
+        return
+    prev = _hub_question_revisions(os.path.dirname(os.path.dirname(os.path.abspath(path))), data.get("id")).get(rev - 1)
+    if prev is None:
+        report.fail(25, r, "revision %d of question %s stands with no revision %d beside it" % (rev, data.get("id"), rev - 1))
+        return
+    if isinstance(prev.get("agreed"), dict):
+        for key in ("question", "done_when", "assignments", "agreed"):
+            if prev.get(key) != data.get(key):
+                report.fail(25, r, "revision %d changes the %s of a question whose list the person agreed to; a "
+                                   "changed list is a new question, shown to the person again" % (rev, key))
+    before = prev.get("person_words") or []
+    if (data.get("person_words") or [])[:len(before)] != before:
+        report.fail(25, r, "revision %d drops or changes the person's words revision %d holds; they are only "
+                           "appended" % (rev, rev - 1))
+
+
 def _check25_hub_card(path, data, name, here, r, envelopes_by_dir, report):
     """An assignment is written in a hub's assignments/, to one of its members and inside a question whose list
     the person agreed to once, or carried into the member's inbox/<thread>/ beside its envelope; a result is
@@ -905,20 +983,38 @@ def _check25_hub_card(path, data, name, here, r, envelopes_by_dir, report):
         if not any(_agents_equal(m, data.get("to")) for m in members.get("members") or []):
             report.fail(25, r, "the assignment goes to %r, which is not a member of the hub" % (
                 (data.get("to") or {}).get("agent") if isinstance(data.get("to"), dict) else data.get("to")))
-        agreed = False
-        qdir = os.path.join(hub, "question")
-        for qn in sorted(os.listdir(qdir)) if os.path.isdir(qdir) else []:
-            try:
-                q = load_json(os.path.join(qdir, qn))
-            except (ValueError, UnicodeDecodeError, OSError):
-                continue
-            if isinstance(q, dict) and q.get("card") == "hub_question" and q.get("id") == data.get("question") \
-                    and data.get("id") in (q.get("assignments") or []) \
-                    and isinstance(q.get("agreed"), dict) and str(q["agreed"].get("words") or "").strip():
-                agreed = True
+        item = data.get("list_item") or data.get("id")
+        revisions = _hub_question_revisions(hub, data.get("question"))
+        agreed = any(item in (q.get("assignments") or []) and isinstance(q.get("agreed"), dict)
+                     and str(q["agreed"].get("words") or "").strip() for q in revisions.values())
         if not agreed:
             report.fail(25, r, "the assignment is in no question of the hub whose list of assignments the person "
                                "agreed to; a new assignment is a new list, shown to the person again")
+        if item != data.get("id"):
+            first = None
+            for an in sorted(os.listdir(here)):
+                try:
+                    a = load_json(os.path.join(here, an))
+                except (ValueError, UnicodeDecodeError, OSError):
+                    continue
+                if isinstance(a, dict) and a.get("card") == "assignment" and a.get("id") == item:
+                    first = a
+            if first is None:
+                report.fail(25, r, "the assignment carries on list item %r, which is no assignment of the hub" % item)
+            elif not _agents_equal(first.get("to"), data.get("to")) or \
+                    sorted(first.get("answers_items") or []) != sorted(data.get("answers_items") or []):
+                report.fail(25, r, "a later round of list item %r goes to another member or answers other items than "
+                                   "the item the person agreed to; that is a new list, shown to the person again" % item)
+        for k, qt in enumerate(data.get("quotes") or []):
+            if not isinstance(qt, dict):
+                continue
+            q = revisions.get(qt.get("question_revision"))
+            words = (q or {}).get("person_words") or []
+            i = qt.get("index")
+            said = words[i].get("words") if isinstance(i, int) and 0 <= i < len(words) and isinstance(words[i], dict) else None
+            if not isinstance(said, str) or str(qt.get("quote")) not in said:
+                report.fail(25, r, "quotes[%d]: %r does not stand in the person's words %s of revision %s of question %s" % (
+                    k, qt.get("quote"), i, qt.get("question_revision"), data.get("question")))
     if name == "result" and in_inbox:
         hub = os.path.dirname(os.path.dirname(here))
         if _hub_root(hub) is None:
@@ -1017,6 +1113,8 @@ def check25(cards, c, report, tree):
                 report.fail(25, r, "the envelope drops or adds to the payload's degraded %s" % (p.get("degraded") or []))
         elif name in ("assignment", "result"):
             _check25_hub_card(path, data, name, here, r, envelopes_by_dir, report)
+        elif name == "hub_question":
+            _check25_hub_question(path, data, r, report)
         elif name == "handover_receipt":
             if os.path.basename(here) != "received":
                 report.fail(25, r, "a receipt is written in its bundle's received/")
@@ -1323,7 +1421,7 @@ def check17(cards, c, report, tree):
 # B checks: one built bundle (plan.md 5.1 S5, 8). Run with --bundle PATH, on every
 # bundle a build card points at, and on <fixture>/bundle/ under --expect-fail.
 # ----------------------------------------------------------------------------
-B_IMPLEMENTED = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9", "B11", "B15", "B16", "B17", "B18", "B19"]  # a plain list literal: a test of the meta role reads it from this source
+B_IMPLEMENTED = ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9", "B11", "B15", "B16", "B17", "B18", "B19", "B20"]  # a plain list literal: a test of the meta role reads it from this source
 BUNDLE_FILES = ["CLAUDE.md", ".claude/settings.json", "CAPABILITIES.json", "envelope/safety.json",
                 "envelope/snapshot.json", "envelope/parameters.json", "failures.jsonl",
                 "src/gate.py", "src/run_tool.py", "src/replay.py", "src/validate_tasks.py"]
@@ -1878,11 +1976,128 @@ def checkB19(bundle, label, report):
             report.fail("B19", B19_COPY, "%s is %r, and contracts/grades.json says %r" % (key, copy.get(key), table.get(key)))
 
 
-def run_bundle_checks(bundle, c, report, checks, knowledge_root, label=None):
+# ----------------------------------------------------------------------------
+# B20: a bundle of the hub template (meta_agent/tasks/033; the person, 2026-11-20, 'A hub bundle (Recommended)').
+# It was written as B19 on the macbook while the office computer wrote the grade table's check as B19; the office's,
+# pushed first, stays B19, and this one is B20 since the two lines were merged (2026-11-23).
+# ----------------------------------------------------------------------------
+HUB_FILES = ["CLAUDE.md", "README.md", "TEMPLATE.json", "members.json", "failures.jsonl", ".claude/settings.json",
+             ".claude/skills/run-hub/SKILL.md", "src/hub.py", "src/bridge.py"]
+HUB_DIRS = ["question", "assignments", "inbox"]
+HUB_ABSENT = ["tools", "skills", "envelope", "src/run_tool.py", "src/gate.py", "src/run_skill.py"]
+HUB_DENIED = ["members.json", "TEMPLATE.json", "inbox/**", "src/**", ".claude/**"]
+
+
+def is_hub_bundle(bundle):
+    try:
+        t = load_json(os.path.join(bundle, "TEMPLATE.json"))
+    except (OSError, ValueError, UnicodeDecodeError):
+        return False
+    return isinstance(t, dict) and t.get("template") == "hub"
+
+
+def _build_of(build):
+    """<agent>/<NNNN> of a build card, read off its bundle_path meta_agent/builds/<agent>/<NNNN>/bundle."""
+    parts = str((build or {}).get("bundle_path") or "").split("/")
+    return "/".join(parts[-3:-1]) if len(parts) >= 3 and parts[-1] == "bundle" else None
+
+
+def _in_tree(tree, relpath):
+    for base in [b for b in (tree, REPO) if b]:
+        p = os.path.join(base, *relpath.split("/"))
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def checkB20(bundle, label, report, c, build=None, tree=None):
+    """A hub bundle carries no instrument or engine tool, no library skill, no envelope and no runner; it carries
+    its members, its question, assignments and inbox folders, one session skill run-hub, src/hub.py and a copy of
+    the bridge; its CLAUDE.md holds no number; its settings deny a session's edit of what the builder and the
+    bridge write; members.json names the hub's own build and members whose build cards it hashes (tasks/033, at
+    the meta role's ask 20261120-meta-macbook-20261120-4-1)."""
+    for f in HUB_FILES:
+        if not os.path.isfile(os.path.join(bundle, *f.split("/"))):
+            report.fail("B20", label, "a hub carries %s; it is missing" % f)
+    for d in HUB_DIRS:
+        if not os.path.isdir(os.path.join(bundle, d)):
+            report.fail("B20", label, "a hub carries %s/; it is missing" % d)
+    for x in HUB_ABSENT:
+        if os.path.exists(os.path.join(bundle, *x.split("/"))):
+            report.fail("B20", label, "a hub carries no %s: it reaches no instrument or engine and computes nothing" % x)
+    claude = os.path.join(bundle, "CLAUDE.md")
+    if os.path.isfile(claude):
+        text = open(claude, encoding="utf-8").read()
+        if "{{" in text:
+            report.fail("B20", label, "CLAUDE.md still carries a template placeholder")
+        for num in bundle_text_numbers(text):
+            report.fail("B20", label, "CLAUDE.md: number %s; a hub's CLAUDE.md holds no number, its values being in "
+                                      "its members' cards" % num)
+    settings = bundle_json(bundle, ".claude/settings.json", report, "B20") \
+        if os.path.isfile(os.path.join(bundle, ".claude", "settings.json")) else None
+    deny = set(((settings or {}).get("permissions") or {}).get("deny") or []) if isinstance(settings, dict) else set()
+    if settings is not None:
+        for p in HUB_DENIED:
+            for tool in ("Edit", "Write"):
+                if "%s(%s)" % (tool, p) not in deny:
+                    report.fail("B20", label, ".claude/settings.json does not deny %s(%s)" % (tool, p))
+    sdir = os.path.join(bundle, ".claude", "skills")
+    for d in session_skill_rules.skill_dirs(sdir) if os.path.isdir(sdir) else []:
+        rp = ".claude/skills/%s" % os.path.basename(d)
+        if os.path.isfile(os.path.join(d, "skill.json")):
+            report.fail("B20", rp, "a library skill sits where a session loads skills, and a hub carries none")
+            continue
+        for msg in session_skill_rules.problems(bundle, d):
+            report.fail("B20", rp, msg)
+    mpath = os.path.join(bundle, "members.json")
+    if os.path.isfile(mpath):
+        try:
+            members = load_json(mpath)
+        except (ValueError, UnicodeDecodeError):
+            members = None
+        errors = list(c.validator("hub_members").iter_errors(members)) if isinstance(members, dict) else ["not an object"]
+        for e in errors[:3]:
+            report.fail("B20", label, "members.json is not a hub_members card: %s" % (getattr(e, "message", e),))
+        if isinstance(members, dict) and not errors:
+            own = _build_of(build)
+            if own and (members.get("hub") or {}).get("build") != own:
+                report.fail("B20", label, "members.json names the hub's build %r; this is build %s" % (
+                    (members.get("hub") or {}).get("build"), own))
+            for m in members.get("members") or []:
+                want = "../" + str(m.get("build", "")).replace("/", "-")
+                if m.get("folder") != want:
+                    report.fail("B20", label, "member %s: its folder is %s, the name a run gives the bundle of build "
+                                              "%s; members.json says %r" % (m.get("agent"), want, m.get("build"), m.get("folder")))
+                card = _in_tree(tree, "meta_agent/builds/%s/build.json" % m.get("build"))
+                if card is None:
+                    report.pending("B20", label, "member %s: the build card of %s is not in the judged tree, so its "
+                                                 "hash is not compared" % (m.get("agent"), m.get("build")))
+                elif "sha256:" + sha256_of(card) != m.get("build_card_sha256"):
+                    report.fail("B20", label, "member %s: build_card_sha256 is not the hash of %s's build card" % (
+                        m.get("agent"), m.get("build")))
+    copy = os.path.join(bundle, "src", "bridge.py")
+    if os.path.isfile(copy):
+        tv = (build or {}).get("template_version")
+        ref = _in_tree(tree, "meta_agent/templates/%s/src/bridge.py" % tv) if tv else None
+        ref = ref or _in_tree(tree, "contracts/tools/bridge.py")
+        if ref and sha256_of(ref) != sha256_of(copy):
+            report.fail("B20", label, "src/bridge.py is not the bytes of %s: the hub carries the bridge unchanged" %
+                        ("its template's src/bridge.py" if tv and "templates" in ref else "contracts/tools/bridge.py"))
+
+
+def run_bundle_checks(bundle, c, report, checks, knowledge_root, label=None, build=None, tree=None):
     bundle = os.path.abspath(bundle)
     label = label or rel(bundle, REPO)
     if not os.path.isdir(bundle):
         report.fail("B1", label, "bundle directory does not exist")
+        report.ran.update(ch for ch in checks if isinstance(ch, str))
+        return
+    if is_hub_bundle(bundle):
+        # a hub is judged by B20 and B2 in place of B1-B19 (tasks/033)
+        if "B2" in checks:
+            checkB2(bundle, label, report)
+        if "B20" in checks:
+            checkB20(bundle, label, report, c, build, tree)
         report.ran.update(ch for ch in checks if isinstance(ch, str))
         return
     if "B1" in checks:
@@ -1938,7 +2153,7 @@ def bundles_of(cards, tree):
         bp = data["bundle_path"]
         candidates = [os.path.join(tree, *bp.split("/")), os.path.join(REPO, *bp.split("/"))]
         found = next((p for p in candidates if os.path.isdir(p)), candidates[0])
-        out.append((rel(path, tree) + " -> " + bp, found))
+        out.append((rel(path, tree) + " -> " + bp, found, data))
     return out
 
 
@@ -2270,8 +2485,8 @@ def main(argv=None):
     if 6 in checks and tree == REPO:
         check6_table(c.seats, report, "contracts/seats.json")
     bundles = bundles_of(cards, tree)
-    for label, path in bundles:
-        run_bundle_checks(path, c, report, checks, knowledge_root_for(tree), label=label)
+    for label, path, build in bundles:
+        run_bundle_checks(path, c, report, checks, knowledge_root_for(tree), label=label, build=build, tree=tree)
     n_changes = n_commits = None
     if args.staged and (6 in checks or 7 in checks or 20 in checks or 21 in checks):
         n_changes = run_staged(c, report, checks)

@@ -39,8 +39,8 @@
       "Write(envelope/handovers.json)",
       "Edit(envelope/units.json)",
       "Write(envelope/units.json)",
-      "Edit(envelope/grades.json)",
-      "Write(envelope/grades.json)"
+      "Edit(envelope/results.json)",
+      "Write(envelope/results.json)"
     ]
   },
   "hooks": {

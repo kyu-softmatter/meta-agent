@@ -220,10 +220,7 @@ def judged(r, item):
                 state, iv[0], iv[1], "the person gave" if tol.get("chosen_by") == "human" else
                 "the person's rule gave as the span of the materials", INTERVAL)
         return r
-    # a task of several fields has no one magnitude (v40, gmx-32); the only tolerance that judges it is exact, which every
-    # field meets or not whatever its unit
-    magnitude = r["agreement"] if "agreement" in r else max((r.get("agreement_by_field") or {}).values())
-    r["verdict"] = "pass" if magnitude <= tol["value"] else "fail"
+    r["verdict"] = "pass" if r["agreement"] <= tol["value"] else "fail"
     return r
 
 
@@ -248,13 +245,8 @@ def against_stated(out, stated, item):
             differences[field], runs[field] = agreement(measured[field], ref)
     except NoAgreement as exc:
         return {"verdict": "fail", "measured": measured, "reference": dict(stated), "agreement_runs": runs, "reason": str(exc)}
-    r = {"measured": measured, "reference": dict(stated), "differences": differences, "agreement_runs": runs}
-    if len(differences) == 1:
-        r["agreement"] = next(iter(differences.values()))
-    else:
-        # several quantities, each in its own unit: one headline taken as the largest of them would put an energy beside
-        # a count (v40, gmx-32), so each field keeps its own and none stands for the task
-        r["agreement_by_field"] = dict(differences)
+    r = {"measured": measured, "reference": dict(stated), "differences": differences, "agreement": max(differences.values()),
+         "agreement_runs": runs}
     tol = tolerance_of(item) or {}
     if len(stated) > 1 and tol.get("value"):
         # one tolerance has one unit: it cannot judge several quantities unless it asks them to be equal
@@ -584,10 +576,10 @@ def scientific(item):
                 # the rule gave no tolerance: the agreement is still taken, so that the task prints what a tolerance
                 # would judge (v30; gmx-27, where a session ran the agreement skill itself for the undecided tasks)
                 taken = against_stated(out, stated, dict(item, tolerance=None))
-                for k in ("measured", "reference", "differences", "agreement", "agreement_by_field", "agreement_runs"):
+                for k in ("measured", "reference", "differences", "agreement", "agreement_runs"):
                     if k in taken:
                         record[k] = taken[k]
-                if "agreement" not in taken and "agreement_by_field" not in taken:
+                if "agreement" not in taken:
                     record["agreement_not_taken"] = taken.get("reason")
                 if isinstance(run, dict) and run.get("conversion"):
                     record["measured_converted"] = run["conversion"]
@@ -639,15 +631,6 @@ def run_scientific(d):
     return results
 
 
-def headline(r):
-    """The agreement as the verdict line gives it: the one field's, or each field's under its own name where the task
-    states several (v40, gmx-32)."""
-    by_field = r.get("agreement_by_field")
-    if isinstance(by_field, dict) and by_field:
-        return "agreement by field " + ", ".join("%s %s" % (f, by_field[f]) for f in sorted(by_field))
-    return "agreement %s" % (r.get("agreement"),)
-
-
 def judged_by(r):
     """The lines printed under a scientific task: the agreement where the verdict line gave a reason in its place, the
     tolerance that judged it or that there was none, and the run's own error where the task refines (v27; the
@@ -659,8 +642,8 @@ def judged_by(r):
         lines.append("compared in the reference's printed unit %s: measured %r %s, converted to %r %s by %s (factor %r)" % (
             conv.get("unit"), src.get("value"), src.get("unit"), conv.get("value"), conv.get("unit"),
             conv.get("converted_by"), conv.get("factor")))
-    if r.get("reason") and (r.get("agreement") is not None or r.get("agreement_by_field")):
-        lines.append("measured %s, reference %s, %s" % (r.get("measured"), r.get("reference"), headline(r)))
+    if r.get("reason") and r.get("agreement") is not None:
+        lines.append("measured %s, reference %s, agreement %s" % (r.get("measured"), r.get("reference"), r.get("agreement")))
     for field, run in sorted((r.get("agreement_runs") or {}).items()):
         # each run of the agreement skill, whatever the verdict (v30): its inputs and every output it gave
         if not isinstance(run, dict):
@@ -727,7 +710,7 @@ def main(argv):
         print("scientific:")
         for r in sci:
             print("  %-9s %-8s %s" % (r["verdict"], r["id"], r.get("reason") or
-                                      "measured %s, reference %s, %s" % (r.get("measured"), r.get("reference"), headline(r))))
+                                      "measured %s, reference %s, agreement %s" % (r.get("measured"), r.get("reference"), r.get("agreement"))))
             for line in judged_by(r):
                 print("  %-9s %-8s %s" % ("", "", line))
         print("gates: interface %s, scientific %s; overall %s" % (iface_verdict, sci_verdict, overall))
