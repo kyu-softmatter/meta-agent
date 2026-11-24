@@ -340,7 +340,7 @@ class EveryInputOfANamedSkillHasARow(unittest.TestCase):
 
 class TheVersion(unittest.TestCase):
     def test_v42_is_the_latest_and_changes_three_scripts_and_the_text(self):
-        self.assertEqual(template_mod.LATEST, "v42")
+        self.assertIn("v42", template_mod.SOURCES)        # v43 is the latest since the office's v40 was brought onto v42
         meta = cards.load_json(os.path.join(V42, "TEMPLATE.json"))
         self.assertEqual(meta["version"], "v42")
         self.assertEqual(sorted(cards.tree_files(V42)), sorted(cards.tree_files(V41)))

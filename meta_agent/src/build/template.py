@@ -313,6 +313,14 @@ v42 changes two scripts, CLAUDE.md, run-skill and TEMPLATE.json (tasks/034, afte
     a row, the person's, to each input of a skill the request named that nothing in the bundle gives
     (skill_inputs.py), and refuses one it cannot.
 
+v43 brings onto v42 the office computer's own v40 (8b7f304), which the merge e965a63 left out when the macbook's
+    steps took the numbers v40 to v42: src/grade.py derives a grade from envelope/grades.json, which the build copies
+    under grades_file, so that a bundle standing alone states none, and .claude/settings.json denies a session's edit
+    of the copy (what was left of dft-14's meta part); classify-knowledge names a maker's reference output prior_run,
+    computed. src/engine_wait.py takes stdin_path, a file of the run's folder an engine reads as its terminal input
+    (gmx-28), and src/validate_tasks.py gives a task of several fields each field's agreement and no headline across
+    units (gmx-32; the builder's report likewise, src/validate/gate.py).
+
 A version is materialized by the Designer when it builds, and by nothing
 else: a folder under templates/ made by hand from a tree that then
 changes is a version no build names and no session may remove.
@@ -355,8 +363,9 @@ SOURCES = {"v1": os.path.join(HERE, "template_v1"), "v2": os.path.join(HERE, "te
            "v39": os.path.join(HERE, "template_v39"),
            "v40": os.path.join(HERE, "template_v40"),
            "v41": os.path.join(HERE, "template_v41"),
-           "v42": os.path.join(HERE, "template_v42")}
-LATEST = "v42"
+           "v42": os.path.join(HERE, "template_v42"),
+           "v43": os.path.join(HERE, "template_v43")}
+LATEST = "v43"
 SOURCE = SOURCES[LATEST]
 
 # The trees the macbook computer's line built from under the numbers v35, v36 and v37, before the two computers' lines
