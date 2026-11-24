@@ -539,6 +539,9 @@
           "tolerance": {
             "$ref": "validation_report.schema.json#/properties/scientific/properties/tasks/items/properties/tolerance"
           },
+          "verdict_by": {
+            "$ref": "validation_report.schema.json#/properties/scientific/properties/tasks/items/properties/verdict_by"
+          },
           "analysis": {
             "type": "object",
             "additionalProperties": false,
@@ -639,7 +642,24 @@
             ]
           }
         },
-        "description": "a scientific task carries its reference and its tolerance as the validation report the Designer writes from it will judge them"
+        "description": "a scientific task carries its reference and its tolerance as the validation report the Designer writes from it will judge them; one whose verdict the person keeps (verdict_by person, gmx-29) carries no tolerance, and the builder derives none for it",
+        "if": {
+          "properties": {
+            "verdict_by": {
+              "const": "person"
+            }
+          },
+          "required": [
+            "verdict_by"
+          ]
+        },
+        "then": {
+          "properties": {
+            "tolerance": {
+              "type": "null"
+            }
+          }
+        }
       }
     },
     "replay_items": {
@@ -658,12 +678,42 @@
     "workflow": {
       "type": "array",
       "items": {
-        "type": "string",
-        "minLength": 1
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tool",
+              "with"
+            ],
+            "properties": {
+              "tool": {
+                "type": "string",
+                "minLength": 1
+              },
+              "with": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                },
+                "description": "the inputs that tell this call from the tool's other calls in the order, such as the stage a run_stage call runs"
+              }
+            }
+          }
+        ]
       },
       "uniqueItems": true,
       "minItems": 1,
-      "description": "with the stage specified: the order in which the agent's workflow calls the card's tools, each named once; a tool it leaves out is called when a task asks for it. Without it the bundle says the request gave no order."
+      "description": "with the stage specified: the order in which the agent's workflow calls the card's tools. A tool called once is named by its name; a tool called more than once in the order, such as one run stage after another, is named at each call as {tool, with}, with the inputs that tell the calls apart (gmx-30, 2026-11-23). A tool it leaves out is called when a task asks for it. Without it the bundle says the request gave no order."
     },
     "decisions": {
       "type": "array",

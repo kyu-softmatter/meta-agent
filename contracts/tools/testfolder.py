@@ -52,9 +52,10 @@ folder and log folder, and in each folder directly under those two that holds ru
                             path under eval/briefs/ or eval/plans/, with their rows in the index and their
                             claims; a kept row loses its dependency on a card left out. The lab's profile,
                             meta_agent/failures.jsonl and the cases stay. made.json lists what was left out, and
-                            the clone's recorded head is that commit, so a collection starts after it. The files
-                            left out are still in the clone's history. --not-blind, only on the person's word,
-                            leaves everything in
+                            the clone's recorded head is that commit, so a collection starts after it. The clone
+                            and the copy beside it hold that one commit and no history, whose messages name the
+                            test tasks and quote the person's answers (the person, 2026-11-23, gmx-36).
+                            --not-blind, only on the person's word, leaves everything in, history included
   bundles/<agent>-<build>/  the bundle alone, as committed, its digest equal to its build card's
 
 `session` runs one session with nobody present, as a person at a terminal would start it: the command-line
@@ -549,6 +550,39 @@ def make_blind(dest, source_head):
     return left_out, git(dest, "rev-parse", "HEAD").strip()
 
 
+ONE_COMMIT = ("This clone holds this one commit and no history, and so does the copy beside it: the history's\n"
+              "messages name the test tasks and quote the person's answers (the person, 2026-11-23, \"One commit\n"
+              "(Recommended)\", meta_agent/failures.jsonl gmx-36).\n")
+
+
+def one_commit(run_path, origin, dest, source_head, left_out):
+    """Give a blind clone, and the bare copy beside it, one commit holding the blind tree and no history
+    (gmx-36): its parent's messages would tell a session that it is a test and of what. The commit is the
+    tool's, by its label, and names the source head; the clone is made again from the new copy."""
+    branch = git(dest, "rev-parse", "--abbrev-ref", "HEAD").strip()
+    tree = git(dest, "rev-parse", "HEAD^{tree}").strip()
+    if left_out:
+        message = git(dest, "log", "-1", "--format=%B").rstrip("\n") + "\n\n" + ONE_COMMIT
+    else:
+        message = ("testfolder: a blind clone (the person, 2026-11-17, \"A test clone is blind\")\n\n"
+                   "Made by contracts/tools/testfolder.py make from %s; nothing was there to leave out.\n\n%s"
+                   % (source_head, ONE_COMMIT))
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(GIT_AUTHOR_NAME=BLIND_LABEL[0], GIT_AUTHOR_EMAIL=BLIND_LABEL[1],
+               GIT_COMMITTER_NAME=BLIND_LABEL[0], GIT_COMMITTER_EMAIL=BLIND_LABEL[1])
+    p = subprocess.run(["git", "-c", "commit.gpgsign=false", "commit-tree", tree, "-F", "-"], cwd=dest, env=env,
+                       input=message.encode("utf-8"), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if p.returncode != 0:
+        raise Refused("the blind clone's one commit: %s" % p.stderr.decode("utf-8", "replace").strip())
+    commit = p.stdout.decode("ascii").strip()
+    remove_tree(origin)
+    git(run_path, "init", "--quiet", "--bare", origin)
+    git(dest, "push", "--quiet", origin, "%s:refs/heads/%s" % (commit, branch))
+    git(origin, "symbolic-ref", "HEAD", "refs/heads/" + branch)
+    remove_tree(dest)
+    git(run_path, "clone", "--quiet", "--no-hardlinks", origin, dest)
+
+
 def make_clone(repo, run_path, blind=True):
     origin, dest = os.path.join(run_path, "origin.git"), os.path.join(run_path, "repo")
     git(repo, "clone", "--quiet", "--bare", "--no-hardlinks", repo, origin)
@@ -559,9 +593,8 @@ def make_clone(repo, run_path, blind=True):
     left_out = []
     if blind:
         # before the hooks are set: the clone's pre-commit hook judges a seat's commit, and this one is the tool's
-        left_out, commit = make_blind(dest, source_head)
-        if commit:                              # the copy beside it starts where the clone does
-            git(dest, "push", "--quiet", "origin", "HEAD")
+        left_out, _ = make_blind(dest, source_head)
+        one_commit(run_path, origin, dest, source_head, left_out)
     if os.path.isdir(os.path.join(dest, "contracts", "hooks")):
         git(dest, "config", "core.hooksPath", "contracts/hooks")
         setup["core.hooksPath"] = "contracts/hooks"
@@ -572,6 +605,30 @@ def make_clone(repo, run_path, blind=True):
     return {"name": "repo", "kind": "clone", "path": "repo", "head": git(dest, "rev-parse", "HEAD").strip(),
             "source_head": source_head, "branch": git(dest, "rev-parse", "--abbrev-ref", "HEAD").strip(),
             "setup": setup, "blind": blind, "left_out": left_out}
+
+
+GATE_PROBE = "from jsonschema import Draft202012Validator"   # what contracts/validate.py imports
+
+
+def gate_ready(pythons=None, uv=None):
+    """Can a clone's gate run on this computer, as its hooks run it: (ready, how or why not). The hooks call
+    `python`; contracts/validate.py, lacking jsonschema, relaunches itself through uv offline. A computer
+    whose `python` lacks jsonschema and whose uv cache holds none cannot run the gate in a clone (gmx-31,
+    office-8), and filling the cache is a download, the person's to allow."""
+    if pythons is None:
+        pythons = [p for p in (shutil.which("python"), shutil.which("python3")) if p]
+    if uv is None:
+        uv = shutil.which("uv")
+    for py in pythons:
+        if subprocess.run([py, "-c", GATE_PROBE], stdout=subprocess.PIPE, stderr=subprocess.PIPE).returncode == 0:
+            return True, "%s imports jsonschema" % py
+    if uv and subprocess.run([uv, "run", "--offline", "--no-project", "--python", "3.12", "--with", "jsonschema",
+                              "python", "-c", GATE_PROBE], stdout=subprocess.PIPE, stderr=subprocess.PIPE).returncode == 0:
+        return True, "uv's offline cache holds jsonschema"
+    return False, ("no python on PATH imports jsonschema 4 or later, and %s; the clone's gate and hooks cannot run "
+                   "until the person puts such a Python on PATH or fills uv's cache once (uv run --no-project "
+                   "--python 3.12 --with jsonschema python -c \"import jsonschema\", a download from PyPI)"
+                   % ("uv's offline cache holds none" if uv else "uv is not on PATH"))
 
 
 def make(args, repo=REPO):
@@ -602,6 +659,9 @@ def make(args, repo=REPO):
                 "user_level": [p for p in (os.path.join(os.path.expanduser("~"), ".claude", n) for n in ("CLAUDE.md", "skills"))
                                if os.path.exists(p)],
                 "items": items}
+        if not args.no_clone:
+            ready, how = gate_ready()
+            made["gate_ready"] = {"ready": ready, "how": how}
         write_json(os.path.join(run_path, MARK), {"testfolder": VERSION, "run": run, "made_at": made["made_at"],
                                                   "logs": os.path.join(logs, run)})
         write_json(os.path.join(logs, run, "made.json"), made)
@@ -628,6 +688,8 @@ def make(args, repo=REPO):
               % len(made["source"]["uncommitted"]))
     if made["user_level"]:
         print("note    every session on this computer is also given: %s" % ", ".join(made["user_level"]))
+    if made.get("gate_ready") and not made["gate_ready"]["ready"]:
+        print("note    the clone's gate cannot run on this computer: %s" % made["gate_ready"]["how"])
     print("open a session in:")
     for it in items:
         print("  %s" % os.path.join(run_path, *it["path"].split("/")))

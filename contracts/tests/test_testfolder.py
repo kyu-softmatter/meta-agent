@@ -156,7 +156,7 @@ class TestFolder(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(copy, "build.json")))          # the bundle alone
         self.assertEqual(tf.stands_above(os.path.join(path, "bundles")), [])           # nothing above a bundle
         clone = os.path.join(path, "repo")
-        self.assertEqual(tf.git(clone, "rev-parse", "HEAD^").strip(), made["source"]["head"])   # the blind commit on it
+        self.assertIn(made["source"]["head"], tf.git(clone, "log", "-1", "--format=%B"))    # the blind commit names it
         self.assertEqual(tf.git(clone, "config", "--get", "meta-agent.machine").strip(), "bench")
         self.assertEqual(tf.git(clone, "config", "--get", "core.hooksPath").strip(), "contracts/hooks")
 
@@ -259,7 +259,7 @@ class TestFolder(unittest.TestCase):
         made = tf.read_json(os.path.join(self.logs, run, "made.json"))
         it = made["items"][0]
         self.assertEqual(it["head"], tf.git(clone, "rev-parse", "HEAD").strip())
-        self.assertEqual(tf.git(clone, "rev-parse", "HEAD^").strip(), made["source"]["head"])
+        self.assertIn(made["source"]["head"], tf.git(clone, "log", "-1", "--format=%B"))
         self.assertEqual(tf.git(clone, "log", "-1", "--format=%an <%ae>|%cn <%ce>").strip(),
                          "testfolder <testfolder@seat.invalid>|testfolder <testfolder@seat.invalid>")
         message = tf.git(clone, "log", "-1", "--format=%B")
@@ -270,6 +270,46 @@ class TestFolder(unittest.TestCase):
         self.assertEqual(self.run_tool("collect", run)[0], 0)
         r = tf.read_json(os.path.join(self.collection(run), "collection.json"))["items"][0]
         self.assertEqual((r["head_made"], r["commits"], r["patch"]), (it["head"], [], None))
+
+    def test_a_blind_clone_holds_one_commit_and_no_history(self):
+        # the round-four clone's history named its test task and quoted the person's answers (gmx-36; the person,
+        # 2026-11-23, "One commit (Recommended)"). Two unrelated histories: the fixture's one commit, and a later
+        # commit whose message quotes an answer.
+        put(self.repo, "meta_agent/notes.txt", "a later file\n")
+        sh(self.repo, "add", "meta_agent/notes.txt")
+        sh(self.repo, "commit", "--quiet", "-m", "eval/briefs: round two, the person said 'Yes, 1 K'")
+        run = self.make("--no-bundles")
+        clone, origin = os.path.join(self.root, run, "repo"), os.path.join(self.root, run, "origin.git")
+        for where in (clone, origin):
+            self.assertEqual(tf.git(where, "rev-list", "--count", "--all").strip(), "1", where)
+        self.assertNotIn("Yes, 1 K", tf.git(clone, "log", "--all", "--format=%B"))
+        self.assertNotIn("Yes, 1 K", tf.git(origin, "log", "--all", "--format=%B"))
+        self.assertIn("one commit and no history", tf.git(clone, "log", "-1", "--format=%B"))
+        self.assertTrue(os.path.isfile(os.path.join(clone, "meta_agent", "notes.txt")))          # the tree is the head's
+        code, out, err = self.run_tool("make", "--no-bundles", "--not-blind")
+        self.assertEqual(code, 0, err)
+        kept = os.path.join(self.root, out.splitlines()[0].split()[-1], "repo")
+        self.assertEqual(tf.git(kept, "rev-list", "--count", "HEAD").strip(), "2")              # --not-blind keeps it
+
+    def test_make_says_when_the_clones_gate_cannot_run_here(self):
+        # a WSL clone's python had no jsonschema and uv's offline cache none, so its hooks failed (gmx-31, office-8).
+        # Two unrelated ways a computer is ready: a python on PATH that has it, and none at all.
+        ready, how = tf.gate_ready(pythons=[sys.executable], uv="")
+        self.assertTrue(ready, how)                      # this suite runs on a Python that has jsonschema
+        ready, how = tf.gate_ready(pythons=[], uv="")
+        self.assertFalse(ready)
+        self.assertIn("uv is not on PATH", how)
+        real = tf.gate_ready
+        tf.gate_ready = lambda: (False, "no python here")
+        try:
+            code, out, err = self.run_tool("make", "--no-bundles")
+        finally:
+            tf.gate_ready = real
+        self.assertEqual(code, 0, err)
+        run = out.splitlines()[0].split()[-1]
+        self.assertEqual(tf.read_json(os.path.join(self.logs, run, "made.json"))["gate_ready"],
+                         {"ready": False, "how": "no python here"})
+        self.assertIn("the clone's gate cannot run on this computer: no python here", out)
 
     def test_not_blind_keeps_everything(self):
         code, out, err = self.run_tool("make", "--no-bundles", "--not-blind")

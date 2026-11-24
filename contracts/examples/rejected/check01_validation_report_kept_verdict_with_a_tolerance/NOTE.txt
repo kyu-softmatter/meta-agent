@@ -1,0 +1,1 @@
+A scientific task whose verdict the person keeps (verdict_by person) carries a tolerance the standing rule derived and is judged by it: a task the person keeps the verdict of carries no tolerance, and its verdict is undecided or not_run (the person, 2026-11-23, gmx-29; run md-wsl/20261123-1).

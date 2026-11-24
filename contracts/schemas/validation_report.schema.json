@@ -376,6 +376,10 @@
                   }
                 ]
               },
+              "verdict_by": {
+                "const": "person",
+                "description": "the person keeps this task's verdict ('no verdict; that judgement is mine'; the person, 2026-11-23, gmx-29): the bundle prints the value, the reference and their difference and gives no verdict, and the task carries no tolerance, neither one the standing rule would derive nor any other, so its verdict is undecided, or not_run when it did not run"
+              },
               "agreement": {
                 "anyOf": [
                   {
@@ -407,6 +411,27 @@
               "verdict",
               "reference",
               "tolerance"
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "verdict_by": {
+                      "const": "person"
+                    }
+                  },
+                  "required": [
+                    "verdict_by"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "tolerance": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
             ],
             "if": {
               "properties": {
