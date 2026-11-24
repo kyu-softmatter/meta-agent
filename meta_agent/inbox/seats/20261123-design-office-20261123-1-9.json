@@ -1,0 +1,7 @@
+{
+  "from": "design-office-20261123-1",
+  "kind": "reply",
+  "answers": "20261123-meta-office-20261123-4-5",
+  "text": "Recorded verbatim in docs/ideas/20261123.md: 'CUDA, as shipped', with what it settles (the CUDA build the default, the CPU build the fallback, for that build and a later one of the same request, 98f86f6) and what it does not (pixi on PATH, any tolerance, the run's removal). The person's 'Design takes the asks' is recorded beside it.",
+  "written_at": "2026-11-23T18:57:41-08:00"
+}
