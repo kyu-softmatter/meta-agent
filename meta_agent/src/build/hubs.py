@@ -55,6 +55,17 @@ NAME_RE = re.compile(r"^[a-z][a-z0-9-]{1,60}$")
 NUM_RE = re.compile(r"(?<![\w./:+-])[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?(?![\w/:%-])")   # as check 24 and B20 read one
 
 
+def repo_rel(path):
+    """A path as the repository names it: relative to the repository root, or, where no relative path exists (on
+    Windows a path on another drive than the repository, such as the temporary folder on C: beside a repository on D:;
+    office-15), the absolute path, in either case with forward slashes."""
+    try:
+        rel = os.path.relpath(path, REPO)
+    except ValueError:
+        rel = os.path.abspath(path)
+    return rel.replace(os.sep, "/")
+
+
 def template_name(root=None):
     return "hub@" + cards.sha256_tree(root or SOURCES[LATEST]).split(":", 1)[1][:12]
 
@@ -75,7 +86,7 @@ def member_entry(root, build):
         raise ValueError("a member is named <agent>/<NNNN>, not %r" % build)
     card_path = os.path.join(root, "builds", parts[0], parts[1], "build.json")
     if not os.path.isfile(card_path):
-        raise ValueError("%s has no build card at %s" % (build, os.path.relpath(card_path, REPO)))
+        raise ValueError("%s has no build card at %s" % (build, repo_rel(card_path)))
     card = cards.load_json(card_path)
     bundle = os.path.join(REPO, *card["bundle_path"].split("/"))
     if not os.path.isdir(bundle):
@@ -151,7 +162,7 @@ def build(name, members, purpose, lab_profile, seat, build_id=None, now=None, ro
         raise ValueError("a build id is four digits, not %r" % build_id)
     out_dir = os.path.join(builds, build_id)
     if os.path.exists(out_dir):
-        raise FileExistsError("build exists: %s (a rebuild is a new build id)" % os.path.relpath(out_dir, REPO))
+        raise FileExistsError("build exists: %s (a rebuild is a new build id)" % repo_rel(out_dir))
     template_root = SOURCES[template or LATEST]
     current = cards.sha256_file(os.path.join(template_root, "src", "bridge.py")) == cards.sha256_file(BRIDGE)
     if template is None and not current:
@@ -192,7 +203,7 @@ def build(name, members, purpose, lab_profile, seat, build_id=None, now=None, ro
         bcard["rid"] = rid
     bcard.update({"spec_ref": mcard["id"], "lab_profile_ref": lab_profile, "template_version": tname,
                   "diff_from_template": "diff_from_template.txt",
-                  "bundle_path": os.path.relpath(bundle, REPO).replace(os.sep, "/"),
+                  "bundle_path": repo_rel(bundle),
                   "bundle_sha256": cards.sha256_tree(bundle), "held": [],
                   "gate_verdict": {"interface": verdict, "scientific": "not_run", "validation_report_ref": None},
                   "lineage": {"parent_build": parent, "candidate_of": 1, "k": 1}, "landed_at": None,
@@ -206,7 +217,7 @@ def build(name, members, purpose, lab_profile, seat, build_id=None, now=None, ro
                               "contracts/tools/bridge.py" if current else
                               "the template's src/bridge.py, which contracts/tools/bridge.py no longer is")})
     cards.write_json(os.path.join(out_dir, "build.json"), bcard)
-    return {"build": hub_build, "dir": os.path.relpath(out_dir, REPO), "template": tname, "gate": verdict,
+    return {"build": hub_build, "dir": repo_rel(out_dir), "template": tname, "gate": verdict,
             "gate_printed": printed, "members": [{k: e[k] for k in ("agent", "build", "folder", "build_card_sha256")}
                                                  for e in entries]}
 

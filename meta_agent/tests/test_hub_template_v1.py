@@ -178,6 +178,8 @@ class DftThenMd(unittest.TestCase):
         self.dft = os.path.join(self.run_dir, "qe-h2-bond-0004")
         self.md = os.path.join(self.run_dir, "hoomd-h2-bond-0004")
 
+    @unittest.skipIf(os.name == "nt", "hub v1 to v4's open and wait are POSIX only: the stand-in claude is a script with "
+                                      "no extension, and wait's os.kill(pid, 0) raises WinError 87 on Windows (office-15)")
     def test_a_question_goes_round_until_solved_and_the_folder_passes(self):
         hub = self.hub
         m = ok(self, hub, "src/hub.py", "members")
