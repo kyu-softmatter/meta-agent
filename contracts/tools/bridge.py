@@ -20,8 +20,19 @@ no numbers, the payload's hash, and the payload's degraded. Round N is one more 
 On the hub's trigger (meta_agent/tasks/033; the person, 2026-11-20, "Assign freely, carry on my word
 (Recommended)") the hub's session carries an assignment from the hub's assignments/ into one of its members,
 listed in the hub's members.json and in a question whose list of assignments the person agreed to once ("Ask once
-per question (Recommended)"), or a result from a member's outbox/ into its hub; a hand-over between two members
-is refused on that trigger and still crosses only on the person's word.
+per question (Recommended)"), or a result from a member's outbox/ into its hub.
+
+The hub is the only carrier between built agents, and it carries a hand-over between two of its members by itself
+where the rule of its hub_policy.json holds (meta_agent/tasks/035; the person, 2026-12-01, "허브만 전달자
+(Recommended)", "당신이 정한 고정 규칙 (Recommended)", "보류하고 당신에게 묻기 (Recommended)"):
+
+  python contracts/tools/bridge.py carry --trigger hub --card MEMBER/outbox/HANDOVER.json --to MEMBER2 --released-by hub --ran-by hub --session ID --policy HUB/hub_policy.json
+
+The rule is computed by hub_rules.py beside this file (contracts/tools/hub_rules.py, which check 25 reads too; a
+hub carries both in its src/). Where a condition fails, `carry` refuses and says which: the hand-over is held,
+the hub puts it to the person, and it crosses on their word (--trigger human). The envelope names the policy, its
+hash and the conditions. Where the policy's list is tell_and_go, an assignment is carried once the hub has told
+the person the list (agreed by the hub).
 
 It authors nothing, converts nothing, judges no science, runs no engine and never writes in the producing
 bundle; what the receiving bundle does with a value is its own (a receipt in its received/, check 25). After a
@@ -36,6 +47,11 @@ import os
 import re
 import shutil
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hub_rules  # noqa: E402  (beside this file: what a hub decides by itself under the person's policy)
+
+RULE_CONDITIONS = hub_rules.RULE_CONDITIONS
 
 ENVELOPE_RE = re.compile(r"^r([0-9]+)_envelope\.json$")
 
@@ -105,7 +121,7 @@ def _agreed(hub, assignment):
         q = _load(os.path.join(qdir, name))
         if isinstance(q, dict) and q.get("card") == "hub_question" and q.get("id") == assignment.get("question") \
                 and (assignment.get("list_item") or assignment.get("id")) in (q.get("assignments") or []) \
-                and isinstance(q.get("agreed"), dict) and str(q["agreed"].get("words") or "").strip():
+                and isinstance(q.get("agreed"), dict) and hub_rules.agreement_stands(hub, q["agreed"]):
             return True
     return False
 
@@ -135,7 +151,35 @@ def _check_hub_route(card, producer, receiver, trigger):
             raise Refused("the result's from is not a member of the hub at the folder members.json names")
 
 
-def carry(card_path, receiver, released_by, ran_by=None, now=None, trigger="human"):
+def _check_hub_handover(card, producer, receiver, policy):
+    """A hand-over on the hub's trigger: both agents are members of the hub whose policy is named, at the folders its
+    members.json gives, and every condition of the policy's rule holds; returns the envelope's rule."""
+    if not policy:
+        raise Refused("a hand-over on the hub's trigger names the hub's policy (--policy HUB/hub_policy.json); "
+                      "without it, it crosses only on the person's word")
+    policy = os.path.abspath(policy)
+    data = _load(policy)
+    if not isinstance(data, dict) or data.get("card") != "hub_policy" or os.path.basename(policy) != "hub_policy.json":
+        raise Refused("%s is not a hub's hub_policy.json" % policy)
+    hub = os.path.dirname(policy)
+    members = _members(hub)
+    if members is None or not _same_agent(data.get("hub"), members.get("hub")):
+        raise Refused("the policy is not beside the members.json of the hub it names")
+    for side, folder in (("from", producer), ("to", receiver)):
+        m = next((m for m in members.get("members") or [] if _same_agent(m, card.get(side))), None)
+        if m is None or os.path.realpath(os.path.join(hub, m.get("folder", ""))) != os.path.realpath(folder):
+            raise Refused("the hand-over's %s is not a member of the hub at the folder members.json names" % side)
+    conditions = list((data.get("carry") or {}).get("conditions") or [])
+    if sorted(conditions) != sorted(RULE_CONDITIONS):
+        raise Refused("the policy's rule is not the person's four conditions %s" % (list(RULE_CONDITIONS),))
+    failures = hub_rules.carry_rule_failures(card, receiver, hub_rules.registry_of(receiver))
+    if failures:
+        raise Refused("held, to be put to the person: the hub's rule does not hold for this hand-over: " + "; ".join(failures))
+    return {"policy": os.path.relpath(policy, receiver).replace(os.sep, "/"), "id": data.get("id"),
+            "sha256": sha256_file(policy), "conditions": conditions}
+
+
+def carry(card_path, receiver, released_by, ran_by=None, now=None, trigger="human", policy=None):
     """Carry one card; returns (envelope path, payload path). Raises Refused."""
     if trigger not in ("human", "hub"):
         raise Refused("a card crosses on the person's word (--trigger human) or on the hub's run (--trigger hub)")
@@ -167,12 +211,14 @@ def carry(card_path, receiver, released_by, ran_by=None, now=None, trigger="huma
     if (kind == "assignment") != (box == "assignments"):
         raise Refused("an assignment is carried from a hub's assignments/, and a %s from an outbox/" % kind
                       if kind != "assignment" else "an assignment is carried from a hub's assignments/")
-    if trigger == "hub" and kind == "handover":
-        raise Refused("a hand-over between two agents crosses only on the person's word, not on the hub's trigger")
     for key in ("id", "thread", "from", "to"):
         if not card.get(key):
             raise Refused("the %s has no %s" % (kind, key))
-    _check_hub_route(card, producer, receiver, trigger)
+    rule = None
+    if trigger == "hub" and kind == "handover":
+        rule = _check_hub_handover(card, producer, receiver, policy)
+    else:
+        _check_hub_route(card, producer, receiver, trigger)
     thread = card["thread"]
     if not re.match(r"^[A-Za-z][A-Za-z0-9._-]{1,80}$", str(thread)):
         raise Refused("the thread %r cannot name a folder" % thread)
@@ -199,6 +245,8 @@ def carry(card_path, receiver, released_by, ran_by=None, now=None, trigger="huma
                     "origin": box + "/" + os.path.basename(card_path)},
         "trigger": trigger, "released_by": released_by, "released_at": when, "ran_by": ran_by,
     }
+    if rule is not None:
+        envelope["rule"] = rule
     with open(envelope_path, "w", encoding="utf-8") as f:
         f.write(json.dumps(envelope, indent=2, ensure_ascii=False) + "\n")
     return envelope_path, payload_path
@@ -258,6 +306,7 @@ def main(argv=None):
                         "hub when the hub's session runs it on the hub's trigger")
     c.add_argument("--session", help="with --ran-by session or hub: the session's id or name")
     c.add_argument("--words", help="with --ran-by session: the person's words to it for this crossing, verbatim")
+    c.add_argument("--policy", help="with --trigger hub and a hand-over: the hub's hub_policy.json, whose rule must hold")
     b = sub.add_parser("board")
     b.add_argument("bundle")
     a = ap.parse_args(argv)
@@ -266,7 +315,7 @@ def main(argv=None):
             ran_by = {"by": a.ran_by}
             if a.ran_by in ("session", "hub") or a.session or a.words:
                 ran_by.update({k: v for k, v in (("session", a.session), ("words", a.words)) if v is not None})
-            env, payload = carry(a.card, a.to, a.released_by, ran_by, trigger=a.trigger)
+            env, payload = carry(a.card, a.to, a.released_by, ran_by, trigger=a.trigger, policy=a.policy)
             print("carried  %s" % payload)
             print("envelope %s" % env)
             return 0

@@ -19,6 +19,7 @@ import unittest
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "contracts", "tools"))
 sys.path.insert(0, os.path.join(REPO, "contracts"))
+import bridge  # noqa: E402
 import hub_rules  # noqa: E402
 import validate  # noqa: E402
 
@@ -96,6 +97,55 @@ class HubRule(unittest.TestCase):
         self.assertTrue(hub_rules.agreement_stands(hub, {"words": "fixture words", "at": "2026-12-01T12:00:00Z"}))
 
 
+class HubCarry(unittest.TestCase):
+    """contracts/tools/bridge.py carry --trigger hub --policy: carried where the rule holds, refused, for the
+    person's word, where it does not."""
+    RAN = {"by": "hub", "session": "test-hub-session"}
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="hub-carry-test-")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def kind(self, kind, hub, producer, card, receiver, thread):
+        dest = os.path.join(self.tmp, kind)
+        shutil.rmtree(dest, ignore_errors=True)
+        shutil.copytree(os.path.join(HUBS, kind), dest)
+        shutil.rmtree(os.path.join(dest, receiver, "inbox", thread))
+        return dest, os.path.join(dest, producer, "outbox", card), os.path.join(dest, receiver), os.path.join(dest, hub, "hub_policy.json")
+
+    def test_carried_under_the_rule_and_judged_by_check_25(self):
+        c = validate.Contracts()
+        for k in KINDS:
+            with self.subTest(kind=k[0]):
+                dest, card, receiver, policy = self.kind(*k)
+                env_path, _ = bridge.carry(card, receiver, "hub", dict(self.RAN), trigger="hub", policy=policy)
+                env = load(env_path)
+                self.assertEqual(sorted(env["rule"]["conditions"]), sorted(hub_rules.RULE_CONDITIONS))
+                sub = validate.Report(quiet=True)
+                validate.run_static(dest, c, sub, {1, 2, 25}, include_rejected=True)
+                self.assertEqual(sub.fails, [])
+
+    def test_without_the_policy_it_crosses_only_on_the_persons_word(self):
+        _, card, receiver, _ = self.kind(*KINDS[0])
+        with self.assertRaises(bridge.Refused):
+            bridge.carry(card, receiver, "hub", dict(self.RAN), trigger="hub")
+
+    def test_a_failing_condition_refuses_and_names_it(self):
+        for k in KINDS:
+            with self.subTest(kind=k[0]):
+                _, card, receiver, policy = self.kind(*k)
+                h = load(card)
+                h["numbers"][0]["grade"] = "E6"
+                dump(card, h)
+                with self.assertRaises(bridge.Refused) as cm:
+                    bridge.carry(card, receiver, "hub", dict(self.RAN), trigger="hub", policy=policy)
+                self.assertIn("not_e6:", str(cm.exception))
+                self.assertFalse(os.path.isdir(os.path.join(receiver, "inbox", k[5])) and
+                                 os.listdir(os.path.join(receiver, "inbox", k[5])))
+
+
 class HubBundleV5(unittest.TestCase):
     def test_a_v5_hub_with_its_policy_and_the_deny_passes_the_policy_part_of_b20(self):
         tmp = tempfile.mkdtemp(prefix="hub-v5-test-")
@@ -108,10 +158,11 @@ class HubBundleV5(unittest.TestCase):
             s = load(sp)
             s["permissions"]["deny"][:0] = ["Edit(hub_policy.json)", "Write(hub_policy.json)"]
             dump(sp, s)
+            shutil.copyfile(os.path.join(REPO, "contracts", "tools", "hub_rules.py"), os.path.join(bundle, "src", "hub_rules.py"))
             c = validate.Contracts()
             sub = validate.Report(quiet=True)
             validate.checkB20(bundle, "bundle", sub, c)
-            self.assertEqual([m for _, _, m in sub.fails if "hub_policy" in m], [])
+            self.assertEqual([m for _, _, m in sub.fails if "hub_policy" in m or "hub_rules" in m], [])
             os.remove(os.path.join(bundle, "hub_policy.json"))
             sub = validate.Report(quiet=True)
             validate.checkB20(bundle, "bundle", sub, c)

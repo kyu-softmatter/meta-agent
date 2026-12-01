@@ -2117,7 +2117,7 @@ def checkB20(bundle, label, report, c, build=None, tree=None):
                 elif "sha256:" + sha256_of(card) != m.get("build_card_sha256"):
                     report.fail("B20", label, "member %s: build_card_sha256 is not the hash of %s's build card" % (
                         m.get("agent"), m.get("build")))
-    _checkB20_policy(bundle, label, report, c, deny if settings is not None else None)
+    _checkB20_policy(bundle, label, report, c, deny if settings is not None else None, build, tree)
     copy = os.path.join(bundle, "src", "bridge.py")
     if os.path.isfile(copy):
         tv = (build or {}).get("template_version")
@@ -2137,10 +2137,10 @@ def _hub_template_version(bundle):
     return int(m.group(1)) if m else None
 
 
-def _checkB20_policy(bundle, label, report, c, deny):
+def _checkB20_policy(bundle, label, report, c, deny, build=None, tree=None):
     """From hub template v5 a hub carries hub_policy.json, a hub_policy card naming the hub of its members.json,
-    written from the person's words, and its settings deny a session's edit of it (meta_agent/tasks/035; the
-    person, 2026-12-01)."""
+    written from the person's words, and its settings deny a session's edit of it; and src/hub_rules.py, which its
+    bridge reads for the rule, unchanged (meta_agent/tasks/035; the person, 2026-12-01)."""
     v = _hub_template_version(bundle)
     if v is None or v < 5:
         return
@@ -2159,6 +2159,17 @@ def _checkB20_policy(bundle, label, report, c, deny):
     members = _hub_root(bundle)
     if isinstance(policy, dict) and members is not None and not _agents_equal(policy.get("hub"), members.get("hub")):
         report.fail("B20", label, "hub_policy.json names another hub than members.json")
+    rules = os.path.join(bundle, "src", "hub_rules.py")
+    if not os.path.isfile(rules):
+        report.fail("B20", label, "a hub of template v5 or later carries src/hub_rules.py, which its src/bridge.py "
+                                  "reads for the person's rule; it is missing")
+    else:
+        tv = (build or {}).get("template_version") if isinstance(build, dict) else None
+        ref = (_in_tree(tree, "meta_agent/templates/%s/src/hub_rules.py" % tv) if tv else None) \
+            or _in_tree(tree, "contracts/tools/hub_rules.py")
+        if ref and sha256_of(ref) != sha256_of(rules):
+            report.fail("B20", label, "src/hub_rules.py is not the bytes of %s: the hub carries the rule unchanged" % (
+                "its template's src/hub_rules.py" if tv and "templates" in ref else "contracts/tools/hub_rules.py"))
     if deny is not None:
         for tool in ("Edit", "Write"):
             if "%s(hub_policy.json)" % tool not in deny:
