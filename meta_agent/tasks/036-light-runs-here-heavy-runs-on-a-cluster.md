@@ -28,3 +28,7 @@
 **Done when (read off a run):** the design part has landed with each new check and its rejected fixture, watched failing first; the gate passes and `--expect-fail` rejects both totals in full; every open item above is answered by the person in `../../docs/ideas/`; `index.json` says `design_part: landed`. The meta part is done when a built agent places one task locally and one on the cluster under the rule, in a test standing alone, both run records judged by the gate.
 
 **Must not:** enter, store or ask a session to type a password or a second factor; infer a threshold, an account, a partition, a limit or a data scope; let the Meta-Agent reach the cluster; build anything for one engine alone; push.
+
+## Outside servers in general (the person, 2026-12-01)
+
+"이처럼 밖에 있는 서버랑 연결할 방법도 염두하라는 거였어." (What I meant is: keep in mind a way to connect to servers outside, like this one; `../../docs/ideas/20261201.md`, "Outside servers in general, Sherlock as one of them".) The goal is therefore a general mechanism for reaching any compute server outside the local computer (a batch cluster, a workstation, another lab's machine), Sherlock being one example; nothing in it is written for Sherlock alone (plan.md 10, "a testbed tests; it does not shape"). The six open items above are settings of each server: they are put to the person when a server is set up for a lab, written into that lab's execution permission, and not asked now. The design part waits for this repository to need a remote run: task `035` lands first.
