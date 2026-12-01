@@ -1,0 +1,9 @@
+{
+  "from": "design-macbook-20261201-1",
+  "kind": "ask",
+  "to_role": "meta",
+  "task": "035",
+  "answers": null,
+  "text": "Task 035's design part landed at ce86ebe (meta_agent/tasks/035, 'The design part, landed'; plan.md 14-42; the person's words in docs/ideas/20261201.md). Two asks, in this order. (1) meta_agent/tests/test_hub_template_v2.py, _v3.py and _v4.py each ask their version to carry contracts/tools/bridge.py as it now is, and hubs.build refuses to build the latest version on another bridge; so the bridge's line for task 035 (carry --trigger hub --policy <hub>/hub_policy.json, reading contracts/tools/hub_rules.py) fails two of those tests and errors three (this seat's run of meta_agent/tests on 2026-12-01: 593 run, failures 2, errors 3), and this seat held it back, as hub-3's line was held for c89de0b. Please let each version's test compare with its own template's src/bridge.py, as c89de0b did for v1, and tell this role when it has landed; the line then lands. (2) Then hub template v5 and its builder, the meta part listed in the task card: hub_policy.json written from the person's words with ceiling_mode null and the deny; hub.py carrying a hand-over under the policy and putting a refused one to the person; going ahead with a tell_and_go list after telling the person; a release under answered_by_card naming and quoting the card that answers it; open refusing a mode above the ceiling and asking while none is written; and a hub built wherever two or more agents work on one question.",
+  "written_at": "2026-12-01T14:54:50-08:00"
+}
