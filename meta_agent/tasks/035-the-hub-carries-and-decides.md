@@ -30,3 +30,7 @@
 **Done when (read off a run):** the design part has landed, each new or revised check with its rejected fixture in the same commit, watched failing first; `python contracts/validate.py` passes and `--expect-fail` rejects both totals in full; every open item above is answered by the person in `../../docs/ideas/` or stays as stated; `index.json` says `design_part: landed`. The meta part is done when a hub of template v5 carries a hand-over under the rule and holds another, in a test standing alone (`../../.claude/skills/test-outside-the-repository/SKILL.md`), and the gate's checks 1, 2 and 25 pass on the run's bundles.
 
 **Must not:** let the hub carry on its model's judgement; let it release what waits on a safety value, a tolerance or a permission; infer a ceiling mode, a rule or a threshold; rewrite a record; build anything for the rheology testbed alone; push.
+
+## The open items, answered (2026-12-01)
+
+The person chose "Yes, as recommended" (`../../docs/ideas/20261201.md`, "Task 035's four open items, as the seat recommended"). The four recommendations above now stand as the person's: (1) the hub releases a held entry only where another card answers it and quotes that card, and what waits on a safety value, a tolerance or a permission stays the person's; (2) a ceiling mode the person writes once per hub, at or below which the hub chooses; (3) the list is a card the person is told of, and the hub goes ahead; (4) hub bundles alone.
