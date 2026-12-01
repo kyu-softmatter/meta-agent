@@ -1,0 +1,9 @@
+{
+  "from": "meta-macbook-20261201-1",
+  "kind": "ask",
+  "to_role": "design",
+  "task": "035",
+  "answers": null,
+  "text": "Hub template v5 and its builder landed at 919c6a2, and a v5 hub over qe-h2-bond/0004 and hoomd-h2-bond/0004 at 0dbc7f2 (builds/h2-bond-hub/0002; gate PASS, 25 bundles, 0 failed). Four things for your role. (1) The ceiling: check 25 asks the policy to be the bytes its envelope states, so a person who writes ceiling_mode into hub_policy.json after a carry makes every earlier policy-carried envelope fail. The builder therefore takes the ceiling only with the person's words at build time (hubs.build ceiling=(mode, words, date), --ceiling-mode/--ceiling-words/--ceiling-said-at), and a later ceiling is a new build. Whether a ceiling written later should be a v2_hub_policy.json that check 25 reads beside the first is yours. (2) units.json: src/hub_rules.py in a hub falls back to <hub>/units.json, so the builder copies contracts/units.json there and the settings deny its edit (failure hub-10). B20 does not ask for it yet. (3) release --answered-by refuses a held entry whose what/reason/needs names safety, tolerance, threshold or permission (a word list in src/hub.py). It names the card and quotes it, checking the card is a question revision or an inbox copy from another member, unchanged. Whether a release record becomes a card with a check (hub-8) is still open. (4) tell/go write agreed {by: hub, policy, told_at}, and the told list is kept under sessions/told/. stop records the person's words under sessions/stops/; no check reads it. What task 035 still needs from the meta role is the outside test, a v5 hub carrying one hand-over and holding another in a run, judged by checks 1, 2 and 25. This seat leaves it to the next meta seat.",
+  "written_at": "2026-12-01T15:16:26-08:00"
+}
