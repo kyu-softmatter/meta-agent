@@ -1,7 +1,7 @@
 """The hub template v2 and its builder (tasks/034; hub-1, hub-2 and hub-3 of meta_agent/failures.jsonl; the person,
 2026-11-21, 'Append to the question (Recommended)', 'Next round quotes them (Recommended)').
 
-- A build of the latest version carries contracts/tools/bridge.py as it now is.
+- A build of v2 carries v2's own src/bridge.py (once the latest, it carried contracts/tools/bridge.py as it then was).
 - `members` lists each member's parameter rows: whether each holds a value, who chose it and on what basis, and whether
   it takes a hand-over (hub-2).
 - `carry` refuses an assignment to a member that takes a hand-over from another member before that hand-over has crossed
@@ -34,7 +34,9 @@ LATER = "the dumbbell count 64, the box side 10 and kT 1; for the heat engine th
 
 
 class TheBuilder(unittest.TestCase):
-    def test_v2_builds_as_it_was_made_and_carries_the_bridge_as_it_now_is(self):
+    def test_v2_builds_as_it_was_made_with_its_own_bridge(self):
+        # each build here names v2 and compares with v2's own src/bridge.py, as c89de0b did for v1, so the test does
+        # not depend on contracts/tools/bridge.py as it now is (the design role's ask 20261201-design-macbook-20261201-1-1)
         # v2 was the latest when this test was written; hub template v3 followed (tasks/034, hub-5 to hub-7)
         tmp = tempfile.mkdtemp(prefix="ma-hub2-")
         self.addCleanup(shutil.rmtree, tmp, True)
@@ -46,7 +48,7 @@ class TheBuilder(unittest.TestCase):
         self.assertEqual(out["gate"], "pass", out["gate_printed"])
         bundle = os.path.join(root, "builds", "h2-bond-hub", "0001", "bundle")
         self.assertEqual(cards.sha256_file(os.path.join(bundle, "src", "bridge.py")),
-                         cards.sha256_file(os.path.join(REPO, "contracts", "tools", "bridge.py")))
+                         cards.sha256_file(os.path.join(hubs_mod.SOURCES["v2"], "src", "bridge.py")))
         self.assertEqual(cards.load_json(os.path.join(bundle, "TEMPLATE.json"))["version"], "v2")
 
 

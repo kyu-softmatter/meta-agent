@@ -32,21 +32,24 @@ from meta_agent.tests.test_hub_template_v1 import (BUILDS, DFT, MD, PURPOSE, REP
 
 RELEASE = "the MD agent's temperature is not the DFT agent's to give: release it, the bond is answered"
 ASKS = "run your engine; this assignment carries no setting"
+V4 = "v4"          # each build here names the version, so the test does not depend on the bridge as it now is
 
 
 class TheBuilder(unittest.TestCase):
-    def test_v4_is_the_latest_and_carries_the_bridge_as_it_now_is(self):
-        self.assertEqual(hubs_mod.LATEST, "v4")
+    def test_v4_builds_as_it_was_made_with_its_own_bridge(self):
+        # v4 was the latest when this test was written; each build here names v4 and compares with v4's own
+        # src/bridge.py, as c89de0b did for v1, so the test does not depend on contracts/tools/bridge.py as it now is
+        # (the design role's ask 20261201-design-macbook-20261201-1-1)
         tmp = tempfile.mkdtemp(prefix="ma-hub4-")
         self.addCleanup(shutil.rmtree, tmp, True)
         root = os.path.join(tmp, "meta_agent")
         for b in (DFT, MD):
             copy_build(BUILDS, os.path.join(root, "builds"), b)
-        out = hubs_mod.build("h2-bond-hub", [DFT, MD], PURPOSE, "lab-kyu-softmatter", "meta-macbook-20261122-1", root=root)
+        out = hubs_mod.build("h2-bond-hub", [DFT, MD], PURPOSE, "lab-kyu-softmatter", "meta-macbook-20261122-1", root=root, template=V4)
         self.assertEqual(out["gate"], "pass", out["gate_printed"])
         bundle = os.path.join(root, "builds", "h2-bond-hub", "0001", "bundle")
         self.assertEqual(cards.sha256_file(os.path.join(bundle, "src", "bridge.py")),
-                         cards.sha256_file(os.path.join(REPO, "contracts", "tools", "bridge.py")))
+                         cards.sha256_file(os.path.join(hubs_mod.SOURCES[V4], "src", "bridge.py")))
         self.assertEqual(cards.load_json(os.path.join(bundle, "TEMPLATE.json"))["version"], "v4")
 
 
@@ -68,7 +71,7 @@ class DftThenMd(unittest.TestCase):
         root = os.path.join(self.tmp, "meta_agent")
         for b in (DFT, MD):
             copy_build(BUILDS, os.path.join(root, "builds"), b)
-        hubs_mod.build("h2-bond-hub", [DFT, MD], PURPOSE, "lab-kyu-softmatter", "meta-macbook-20261122-1", root=root)
+        hubs_mod.build("h2-bond-hub", [DFT, MD], PURPOSE, "lab-kyu-softmatter", "meta-macbook-20261122-1", root=root, template=V4)
         self.run_dir, self.hub = lay_out(self, self.tmp, "h2-bond-hub/0001", {
             DFT: os.path.join(BUILDS, "qe-h2-bond", "0004", "bundle"), MD: os.path.join(BUILDS, "hoomd-h2-bond", "0004", "bundle")})
         self.dft = os.path.join(self.run_dir, "qe-h2-bond-0004")
@@ -156,7 +159,7 @@ class ThreeEnginesOneHub(unittest.TestCase):
             cards.write_json(os.path.join(os.path.dirname(b), "build.json"),
                              {"card": "build", "bundle_path": b, "bundle_sha256": cards.sha256_tree(b)})
             self.bundles[n + "/0001"] = b
-        out = hubs_mod.build("waveguide-heating-hub", [n + "/0001" for n in self.NAMES], PURPOSE, "lab", "seat", root=root)
+        out = hubs_mod.build("waveguide-heating-hub", [n + "/0001" for n in self.NAMES], PURPOSE, "lab", "seat", root=root, template=V4)
         self.assertEqual(out["gate"], "pass", out["gate_printed"])
         self.run_dir, self.hub = lay_out(self, self.tmp, "waveguide-heating-hub/0001", self.bundles)
 

@@ -34,7 +34,9 @@ LATER_ASKS = "run your engine on the settings the person's words quoted here giv
 
 
 class TheBuilder(unittest.TestCase):
-    def test_v3_builds_as_it_was_made_and_carries_the_bridge_as_it_now_is(self):
+    def test_v3_builds_as_it_was_made_with_its_own_bridge(self):
+        # each build here names v3 and compares with v3's own src/bridge.py, as c89de0b did for v1, so the test does
+        # not depend on contracts/tools/bridge.py as it now is (the design role's ask 20261201-design-macbook-20261201-1-1)
         # v3 was the latest when this test was written; hub template v4 followed (tasks/034, hub-8 and hub-9)
         tmp = tempfile.mkdtemp(prefix="ma-hub3-")
         self.addCleanup(shutil.rmtree, tmp, True)
@@ -45,7 +47,7 @@ class TheBuilder(unittest.TestCase):
         self.assertEqual(out["gate"], "pass", out["gate_printed"])
         bundle = os.path.join(root, "builds", "h2-bond-hub", "0001", "bundle")
         self.assertEqual(cards.sha256_file(os.path.join(bundle, "src", "bridge.py")),
-                         cards.sha256_file(os.path.join(REPO, "contracts", "tools", "bridge.py")))
+                         cards.sha256_file(os.path.join(hubs_mod.SOURCES["v3"], "src", "bridge.py")))
         self.assertEqual(cards.load_json(os.path.join(bundle, "TEMPLATE.json"))["version"], "v3")
 
 
