@@ -439,6 +439,32 @@
         "033"
       ],
       "opened": "2026-11-20"
+    },
+    {
+      "id": "035",
+      "file": "035-the-hub-carries-and-decides.md",
+      "status": "open",
+      "roles": [
+        "design",
+        "meta"
+      ],
+      "depends_on": [
+        "033"
+      ],
+      "opened": "2026-12-01",
+      "design_part": "open"
+    },
+    {
+      "id": "036",
+      "file": "036-light-runs-here-heavy-runs-on-a-cluster.md",
+      "status": "open",
+      "roles": [
+        "design",
+        "meta"
+      ],
+      "depends_on": [],
+      "opened": "2026-12-01",
+      "design_part": "open"
     }
   ]
 }
