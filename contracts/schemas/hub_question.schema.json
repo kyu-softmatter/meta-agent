@@ -186,6 +186,25 @@
         }
       },
       "description": "the person's words given after the agreement, appended in a new revision that keeps the question, its items, its list and the agreement unchanged; a later round's assignment within the list quotes from them (the person, 2026-11-21, 'Append to the question (Recommended)'; hub-3)"
+    },
+    "stopped": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "words",
+        "at"
+      ],
+      "properties": {
+        "words": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the person's words stopping the question, verbatim"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/datetime"
+        }
+      },
+      "description": "the person stopped the question (meta_agent/tasks/035): later revisions keep it, and no round of its assignments is written after it"
     }
   },
   "required": [

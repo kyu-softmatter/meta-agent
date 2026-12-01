@@ -1,0 +1,45 @@
+{
+  "card": "hub_policy",
+  "schema_version": "0.1",
+  "id": "hp-h2-bond-hub-001",
+  "revision": 1,
+  "author": "builder",
+  "created_at": "2026-12-01T12:00:00Z",
+  "numbers": [],
+  "degraded": [],
+  "status": "draft",
+  "note": "fixture: the person's standing words of 2026-12-01 as the hub template's builder copies them (meta_agent/tasks/035)",
+  "hub": {
+    "agent": "h2-bond-hub",
+    "build": "h2-bond-hub/0001"
+  },
+  "person_words": [
+    {
+      "words": "브릿지를 허브에이전트에 합치고 싶어, 내가 직접 결정하는것이 아니라 허브가 알아서 결정하게끔도 하고싶어",
+      "said_at": "2026-12-01",
+      "recorded_in": "docs/ideas/20261201.md, The bridge folded into the hub, and a hub that decides"
+    },
+    {
+      "words": "당신이 정한 고정 규칙 (Recommended)",
+      "said_at": "2026-12-01",
+      "recorded_in": "docs/ideas/20261201.md, The bridge folded into the hub, and a hub that decides"
+    },
+    {
+      "words": "Yes, as recommended",
+      "said_at": "2026-12-01",
+      "recorded_in": "docs/ideas/20261201.md, Task 035's four open items, as the seat recommended"
+    }
+  ],
+  "carry": {
+    "conditions": [
+      "declared",
+      "registry_unit",
+      "not_held",
+      "not_e6"
+    ],
+    "otherwise": "hold_and_ask"
+  },
+  "list": "tell_and_go",
+  "release": "person_only",
+  "ceiling_mode": null
+}

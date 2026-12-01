@@ -1,0 +1,3 @@
+check B20
+
+A hub bundle of template v5 whose units.json gives Pa.s another si_factor than contracts/units.json; the registry its rule reads is the registry's rows.

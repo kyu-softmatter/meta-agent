@@ -89,6 +89,7 @@ import sheets as sheet_rules  # noqa: E402  (contracts/tools/sheets.py: a sheet'
 import tool_contracts as tool_contract_rules  # noqa: E402  (contracts/tools/tool_contracts.py: a contract's required names)
 import units as unit_rules  # noqa: E402  (contracts/tools/units.py: a factor between two registered units)
 import hub_rules  # noqa: E402  (contracts/tools/hub_rules.py: what a hub decides by itself under the person's policy)
+import hub_records  # noqa: E402  (contracts/tools/hub_records.py: a hub's later records, as check 25 reads them)
 
 try:
     import jsonschema
@@ -919,8 +920,8 @@ def _check25_hub_handover(env, payload, r, report, here, c):
         return
     receiver = os.path.dirname(os.path.dirname(here))
     ppath = os.path.normpath(os.path.join(receiver, *str(rule.get("policy") or "").split("/")))
-    if os.path.basename(ppath) != "hub_policy.json" or not os.path.isfile(ppath):
-        report.fail(25, r, "the envelope's policy %s is not a hub's hub_policy.json" % rule.get("policy"))
+    if not hub_records.POLICY_RE.match(os.path.basename(ppath)) or not os.path.isfile(ppath):
+        report.fail(25, r, "the envelope's policy %s is not a hub's hub_policy.json or a revision of it" % rule.get("policy"))
         return
     if "sha256:" + sha256_of(ppath) != rule.get("sha256"):
         report.fail(25, r, "the hub's policy is not the bytes the envelope states: it changed after the carry")
@@ -959,6 +960,136 @@ def _hub_root(folder):
     return data if isinstance(data, dict) and data.get("card") == "hub_members" else None
 
 
+POLICY_KEPT = ("hub", "carry", "list", "release")
+
+
+def _check25_hub_policy(path, data, r, report):
+    """A hub's policy is hub_policy.json beside its members.json; a ceiling the person writes later is the next
+    revision, v<N>_hub_policy.json, of the same id, which keeps the hub, the rule, the list and the release, keeps
+    the person's words and appends theirs, and changes ceiling_mode alone (meta_agent/tasks/035, at the meta role's
+    ask 20261201-meta-macbook-20261201-1-2)."""
+    hub = os.path.dirname(os.path.abspath(path))
+    m = hub_records.POLICY_RE.match(os.path.basename(path))
+    if not m:
+        report.fail(25, r, "a hub's policy is its hub_policy.json, or a later revision v<N>_hub_policy.json")
+        return
+    n = int(m.group(1)) if m.group(1) else 1
+    if data.get("revision") != n:
+        report.fail(25, r, "%s holds revision %r; its name says %d" % (os.path.basename(path), data.get("revision"), n))
+    if n < 2:
+        return
+    prev_path = os.path.join(hub, "hub_policy.json" if n == 2 else "v%d_hub_policy.json" % (n - 1))
+    try:
+        prev = load_json(prev_path)
+    except (OSError, ValueError, UnicodeDecodeError):
+        report.fail(25, r, "revision %d of the hub's policy stands with no revision %d beside it" % (n, n - 1))
+        return
+    if prev.get("id") != data.get("id"):
+        report.fail(25, r, "revision %d of the hub's policy is of id %r; revision %d is %r" % (n, data.get("id"), n - 1, prev.get("id")))
+    for key in POLICY_KEPT:
+        if prev.get(key) != data.get(key):
+            report.fail(25, r, "revision %d changes the policy's %s; a later revision changes the ceiling mode alone, "
+                               "and any other change is a new build on the person's words" % (n, key))
+    before = prev.get("person_words") or []
+    words = data.get("person_words") or []
+    if words[:len(before)] != before or len(words) <= len(before):
+        report.fail(25, r, "revision %d keeps the person's words of revision %d and appends theirs naming the ceiling" % (n, n - 1))
+    if data.get("ceiling_mode") is None or data.get("ceiling_mode") == prev.get("ceiling_mode"):
+        report.fail(25, r, "revision %d does not change the ceiling mode, the one thing a later revision writes" % n)
+
+
+def _inbox_copy_stands(path):
+    """Whether a card is a copy in an inbox/<thread>/ beside an envelope that names it with its bytes."""
+    here = os.path.dirname(path)
+    if os.path.basename(os.path.dirname(here)) != "inbox":
+        return False
+    for en in os.listdir(here):
+        if not re.match(r"^r[0-9]+_envelope\.json$", en):
+            continue
+        try:
+            e = load_json(os.path.join(here, en))
+        except (ValueError, UnicodeDecodeError, OSError):
+            continue
+        pl = e.get("payload") if isinstance(e, dict) else None
+        if isinstance(pl, dict) and pl.get("file") == os.path.basename(path) and pl.get("sha256") == "sha256:" + sha256_of(path):
+            return True
+    return False
+
+
+def _check25_hub_release(path, data, r, report):
+    """A release is a card in its hub's releases/: it names a result copied into the hub's inbox, unchanged, and the
+    held entry as that result states it; by the person it quotes their words in the question; by the hub it names
+    the policy revision it released under, unchanged, whose release is answered_by_card, and the card that answers
+    the entry, unchanged, quoting it: a revision of the question, or a card carried from another member than the
+    holder; and never an entry that waits on a safety value, a tolerance, a threshold or a permission (hub-8;
+    meta_agent/tasks/035; the person, 2026-12-01, 'Yes, as recommended')."""
+    here = os.path.dirname(os.path.abspath(path))
+    hub = os.path.dirname(here)
+    members = _hub_root(hub)
+    if os.path.basename(here) != "releases" or members is None:
+        report.fail(25, r, "a release is written in its hub's releases/, beside the hub's members.json")
+        return
+
+    def ref(key):
+        x = data.get(key) if isinstance(data.get(key), dict) else {}
+        p = os.path.normpath(os.path.join(hub, *str(x.get("path") or "").split("/")))
+        try:
+            card = load_json(p)
+        except (OSError, ValueError, UnicodeDecodeError):
+            report.fail(25, r, "the release's %s %s cannot be read" % (key, x.get("path")))
+            return None, None, x
+        if "sha256:" + sha256_of(p) != x.get("sha256") or not isinstance(card, dict) or card.get("id") != x.get("id"):
+            report.fail(25, r, "the release's %s %s is not the card and bytes it names" % (key, x.get("path")))
+            return None, None, x
+        return p, card, x
+
+    rpath, result, _ = ref("result")
+    if result is None:
+        return
+    if result.get("card") != "result" or not _inbox_copy_stands(rpath) or \
+            os.path.realpath(os.path.dirname(os.path.dirname(os.path.dirname(rpath)))) != os.path.realpath(hub):
+        report.fail(25, r, "the release names no result carried into this hub's inbox/<thread>/")
+        return
+    held = result.get("held") or []
+    i = data.get("held_index")
+    if not isinstance(i, int) or not 0 <= i < len(held) or held[i] != data.get("held"):
+        report.fail(25, r, "held[%r] of the result is not the entry the release states" % i)
+        return
+    revisions = _hub_question_revisions(hub, data.get("question"))
+    if data.get("by") == "person":
+        for k, qt in enumerate(data.get("quotes") or []):
+            q = revisions.get(qt.get("question_revision")) if isinstance(qt, dict) else None
+            words = (q or {}).get("person_words") or []
+            j = qt.get("index") if isinstance(qt, dict) else None
+            said = words[j].get("words") if isinstance(j, int) and 0 <= j < len(words) and isinstance(words[j], dict) else None
+            if not isinstance(said, str) or str(qt.get("quote")) not in said:
+                report.fail(25, r, "quotes[%d] does not stand in the person's words of question %s" % (k, data.get("question")))
+        return
+    _, policy, _ = ref("policy")
+    if policy is not None and (policy.get("card") != "hub_policy" or policy.get("release") != "answered_by_card"):
+        report.fail(25, r, "the hub released a held entry under a policy whose release is not answered_by_card; only "
+                           "the person releases it")
+    word = hub_records.persons_own(data.get("held"))
+    if word:
+        report.fail(25, r, "the entry waits on %r, which stays the person's: the hub never releases a safety value, a "
+                           "tolerance, a threshold or a permission" % word)
+    apath, answer, a = ref("answered_by")
+    if answer is None:
+        return
+    if not any(str(a.get("quote")) in t for t in hub_records.strings_of(answer)):
+        report.fail(25, r, "the quote %r does not stand in the card that answers the entry" % a.get("quote"))
+    if os.path.dirname(apath) == os.path.join(os.path.realpath(hub), "question") or \
+            os.path.realpath(os.path.dirname(apath)) == os.path.realpath(os.path.join(hub, "question")):
+        if answer.get("card") != "hub_question" or answer.get("id") != data.get("question"):
+            report.fail(25, r, "the card that answers the entry is not a revision of question %s" % data.get("question"))
+        return
+    frm = (answer.get("from") or {}).get("agent") if isinstance(answer.get("from"), dict) else None
+    holder = (result.get("from") or {}).get("agent") if isinstance(result.get("from"), dict) else None
+    if not _inbox_copy_stands(apath) or frm not in {m.get("agent") for m in members.get("members") or []} or frm == holder:
+        report.fail(25, r, "the card that answers the entry is neither a revision of the question nor a card carried "
+                           "from another member than the holder, %s" % holder)
+
+
 def _hub_question_revisions(hub, qid):
     """{revision: card} of one question in a hub's question/."""
     out = {}
@@ -984,6 +1115,8 @@ def _check25_hub_question(path, data, r, report):
     if prev is None:
         report.fail(25, r, "revision %d of question %s stands with no revision %d beside it" % (rev, data.get("id"), rev - 1))
         return
+    if prev.get("stopped") is not None and prev.get("stopped") != data.get("stopped"):
+        report.fail(25, r, "revision %d drops or changes the person's stop of revision %d" % (rev, rev - 1))
     if isinstance(prev.get("agreed"), dict):
         for key in ("question", "done_when", "assignments", "agreed"):
             if prev.get(key) != data.get(key):
@@ -1028,6 +1161,9 @@ def _check25_hub_card(path, data, name, here, r, envelopes_by_dir, report):
         revisions = _hub_question_revisions(hub, data.get("question"))
         agreed = any(item in (q.get("assignments") or []) and isinstance(q.get("agreed"), dict)
                      and hub_rules.agreement_stands(hub, q["agreed"]) for q in revisions.values())
+        stops = [q["stopped"].get("at") for q in revisions.values() if isinstance(q.get("stopped"), dict)]
+        if stops and str(data.get("created_at") or "") > min(str(x) for x in stops):
+            report.fail(25, r, "the assignment was written after the person stopped question %s" % data.get("question"))
         if not agreed:
             report.fail(25, r, "the assignment is in no question of the hub whose list of assignments the person "
                                "agreed to, or the hub went ahead with after telling the person where its policy's "
@@ -1157,6 +1293,10 @@ def check25(cards, c, report, tree):
             _check25_hub_card(path, data, name, here, r, envelopes_by_dir, report)
         elif name == "hub_question":
             _check25_hub_question(path, data, r, report)
+        elif name == "hub_policy":
+            _check25_hub_policy(path, data, r, report)
+        elif name == "hub_release":
+            _check25_hub_release(path, data, r, report)
         elif name == "handover_receipt":
             if os.path.basename(here) != "received":
                 report.fail(25, r, "a receipt is written in its bundle's received/")
@@ -2159,6 +2299,35 @@ def _checkB20_policy(bundle, label, report, c, deny, build=None, tree=None):
     members = _hub_root(bundle)
     if isinstance(policy, dict) and members is not None and not _agents_equal(policy.get("hub"), members.get("hub")):
         report.fail("B20", label, "hub_policy.json names another hub than members.json")
+    upath = os.path.join(bundle, "units.json")
+    try:
+        ucopy = (load_json(upath) or {}).get("units") if os.path.isfile(upath) else None
+    except (ValueError, UnicodeDecodeError):
+        ucopy = None
+    if not isinstance(ucopy, dict):
+        report.fail("B20", label, "a hub of template v5 or later carries units.json, the registry its src/hub_rules.py "
+                                  "reads for a member that carries none of its own; it is missing or not a registry (hub-10)")
+    else:
+        for uname, row in sorted(ucopy.items()):
+            if c.units.get(uname) != row:
+                report.fail("B20", label, "units.json: %r is not the row contracts/units.json holds for it" % uname)
+    for x in ("units.json",):
+        for tool in ("Edit", "Write"):
+            if deny is not None and "%s(%s)" % (tool, x) not in deny:
+                report.fail("B20", label, ".claude/settings.json does not deny %s(%s): the hub's session does not write "
+                                          "the registry its rule reads" % (tool, x))
+    for n, rp in hub_records.policy_revisions(bundle):
+        if n < 2:
+            continue
+        try:
+            rev = load_json(rp)
+        except (ValueError, UnicodeDecodeError):
+            rev = None
+        for e in (list(c.validator("hub_policy").iter_errors(rev)) if isinstance(rev, dict) else ["not an object"])[:3]:
+            report.fail("B20", label, "%s is not a hub_policy card: %s" % (os.path.basename(rp), getattr(e, "message", e)))
+        for tool in ("Edit", "Write"):
+            if deny is not None and "%s(%s)" % (tool, os.path.basename(rp)) not in deny and "%s(v*_hub_policy.json)" % tool not in deny:
+                report.fail("B20", label, ".claude/settings.json does not deny %s of %s" % (tool, os.path.basename(rp)))
     rules = os.path.join(bundle, "src", "hub_rules.py")
     if not os.path.isfile(rules):
         report.fail("B20", label, "a hub of template v5 or later carries src/hub_rules.py, which its src/bridge.py "

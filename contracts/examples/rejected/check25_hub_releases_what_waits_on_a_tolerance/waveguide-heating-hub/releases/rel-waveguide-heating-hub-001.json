@@ -1,0 +1,41 @@
+{
+  "card": "hub_release",
+  "schema_version": "0.1",
+  "id": "rel-waveguide-heating-hub-001",
+  "revision": 1,
+  "author": "builder",
+  "created_at": "2026-12-01T12:30:00Z",
+  "numbers": [],
+  "degraded": [],
+  "status": "draft",
+  "note": "fixture: the hub releases the entry under its policy (release: answered_by_card), the hand-over carried under its rule answering it",
+  "hub": {
+    "agent": "waveguide-heating-hub",
+    "build": "waveguide-heating-hub/0001"
+  },
+  "result": {
+    "path": "inbox/thr-waveguide-heating-hub-fenics-waveguide-heat/r1_result-fenics-waveguide-heat-r1.json",
+    "id": "res-fenics-waveguide-heat-r1",
+    "sha256": "sha256:4665c2866f1cf7a96988ca4ddd65208233d193c7eb5800cea7c31e5342b2c538"
+  },
+  "question": "q-waveguide-heating-hub-001",
+  "held_index": 0,
+  "held": {
+    "what": "the temperature rise",
+    "reason": "the absorbed power has not arrived: a hand-over from the FDTD agent crosses only on the person's word",
+    "needs": "a tolerance for the temperature rise, which the person gives"
+  },
+  "items": [],
+  "by": "hub",
+  "policy": {
+    "path": "hub_policy.json",
+    "id": "hp-waveguide-heating-hub-001",
+    "sha256": "sha256:652ea4cec3afb4f60c4775bb37df27114f95c5c5e346a8c5f241fd764bad67bc"
+  },
+  "answered_by": {
+    "path": "../fenics-waveguide-heat/inbox/thr-absorbed-power/r1_handover-absorbed-power.json",
+    "id": "ho-absorbed-power-001",
+    "sha256": "sha256:cf536f37595c7df8da7014dc83f63c052f74f398774437d1b3111608c6915e0d",
+    "quote": "absorbed_power"
+  }
+}

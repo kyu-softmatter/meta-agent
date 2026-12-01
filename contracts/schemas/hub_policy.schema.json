@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://meta-agent.invalid/schemas/hub_policy.schema.json",
   "title": "hub_policy",
-  "description": "What a hub agent decides by itself, written from the person's standing words (meta_agent/tasks/035; the person, 2026-12-01, docs/ideas/20261201.md). Written by the builder at hub_policy.json in the hub's folder, from template v5 of the hub; the hub's settings deny its session an edit of it. It delegates no safety value, tolerance or other threshold (root CLAUDE.md, MP4). No numbers.",
+  "description": "What a hub agent decides by itself, written from the person's standing words (meta_agent/tasks/035; the person, 2026-12-01, docs/ideas/20261201.md). Written by the builder at hub_policy.json in the hub's folder, from template v5 of the hub; the hub's settings deny its session an edit of it. It delegates no safety value, tolerance or other threshold (root CLAUDE.md, MP4). No numbers. A later ceiling the person writes is a new revision, v<N>_hub_policy.json beside it, of the same id and the next revision, which changes ceiling_mode alone and appends the person's words; the earlier revisions stay as they are, so that what was carried under them still names their bytes (check 25).",
   "type": "object",
   "properties": {
     "card": {

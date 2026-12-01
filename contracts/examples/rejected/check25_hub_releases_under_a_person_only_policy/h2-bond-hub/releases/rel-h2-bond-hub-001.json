@@ -1,0 +1,41 @@
+{
+  "card": "hub_release",
+  "schema_version": "0.1",
+  "id": "rel-h2-bond-hub-001",
+  "revision": 1,
+  "author": "builder",
+  "created_at": "2026-12-01T12:30:00Z",
+  "numbers": [],
+  "degraded": [],
+  "status": "draft",
+  "note": "fixture: the hub releases the entry under its policy (release: answered_by_card), the hand-over carried under its rule answering it",
+  "hub": {
+    "agent": "h2-bond-hub",
+    "build": "h2-bond-hub/0001"
+  },
+  "result": {
+    "path": "inbox/thr-h2-bond-hub-hoomd-h2-bond/r1_result-hoomd-h2-bond-r1.json",
+    "id": "res-hoomd-h2-bond-r1",
+    "sha256": "sha256:54b6afb2bf2c4ad5f553194b228d75a3668e7852786d77a2ea3e3cf338b4e06f"
+  },
+  "question": "q-h2-bond-hub-001",
+  "held_index": 0,
+  "held": {
+    "what": "the MD run with the DFT bond",
+    "reason": "the bond's force constant and rest length have not arrived: a hand-over from the DFT agent crosses only on the person's word",
+    "needs": "the DFT agent's hand-over carried by the person into inbox/<thread>/, used as the build declares"
+  },
+  "items": [],
+  "by": "hub",
+  "policy": {
+    "path": "hub_policy.json",
+    "id": "hp-h2-bond-hub-001",
+    "sha256": "sha256:7cac1a6f9c89fc7a2e9b3d226d54f9c87684b2e6443a36bf990c6092341f8529"
+  },
+  "answered_by": {
+    "path": "../hoomd-h2-bond/inbox/thr-h2-bond-hub-bond/r1_handover-h2-bond.json",
+    "id": "ho-h2-bond-hub-001",
+    "sha256": "sha256:fe795557f74b9c04d43620feff9bcfe434bee732f00e7df5835e7139b74663f6",
+    "quote": "h2_bond_force_constant"
+  }
+}

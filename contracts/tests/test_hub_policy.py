@@ -20,6 +20,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "contracts", "tools"))
 sys.path.insert(0, os.path.join(REPO, "contracts"))
 import bridge  # noqa: E402
+import hub_records  # noqa: E402
 import hub_rules  # noqa: E402
 import validate  # noqa: E402
 
@@ -90,9 +91,10 @@ class HubRule(unittest.TestCase):
         shutil.copytree(os.path.join(HUBS, "dft-md", "h2-bond-hub"), hub)
         agreed = {"by": "hub", "policy": "hub_policy.json", "told_at": "2026-12-01T12:00:00Z"}
         self.assertTrue(hub_rules.agreement_stands(hub, agreed))
-        p = load(os.path.join(hub, "hub_policy.json"))
-        p["list"] = "ask_once"
-        dump(os.path.join(hub, "hub_policy.json"), p)
+        for _, path in hub_records.policy_revisions(hub):
+            p = load(path)
+            p["list"] = "ask_once"
+            dump(path, p)
         self.assertFalse(hub_rules.agreement_stands(hub, agreed))
         self.assertTrue(hub_rules.agreement_stands(hub, {"words": "fixture words", "at": "2026-12-01T12:00:00Z"}))
 
@@ -113,7 +115,8 @@ class HubCarry(unittest.TestCase):
         shutil.rmtree(dest, ignore_errors=True)
         shutil.copytree(os.path.join(HUBS, kind), dest)
         shutil.rmtree(os.path.join(dest, receiver, "inbox", thread))
-        return dest, os.path.join(dest, producer, "outbox", card), os.path.join(dest, receiver), os.path.join(dest, hub, "hub_policy.json")
+        return dest, os.path.join(dest, producer, "outbox", card), os.path.join(dest, receiver), \
+            os.path.join(dest, hub, "hub_policy.json")
 
     def test_carried_under_the_rule_and_judged_by_check_25(self):
         c = validate.Contracts()
@@ -156,13 +159,14 @@ class HubBundleV5(unittest.TestCase):
             shutil.copytree(src, bundle)
             sp = os.path.join(bundle, ".claude", "settings.json")
             s = load(sp)
-            s["permissions"]["deny"][:0] = ["Edit(hub_policy.json)", "Write(hub_policy.json)"]
+            s["permissions"]["deny"][:0] = ["Edit(hub_policy.json)", "Write(hub_policy.json)", "Edit(units.json)", "Write(units.json)"]
             dump(sp, s)
             shutil.copyfile(os.path.join(REPO, "contracts", "tools", "hub_rules.py"), os.path.join(bundle, "src", "hub_rules.py"))
+            shutil.copyfile(os.path.join(REPO, "contracts", "units.json"), os.path.join(bundle, "units.json"))
             c = validate.Contracts()
             sub = validate.Report(quiet=True)
             validate.checkB20(bundle, "bundle", sub, c)
-            self.assertEqual([m for _, _, m in sub.fails if "hub_policy" in m or "hub_rules" in m], [])
+            self.assertEqual([m for _, _, m in sub.fails if "hub_policy" in m or "hub_rules" in m or "units.json" in m], [])
             os.remove(os.path.join(bundle, "hub_policy.json"))
             sub = validate.Report(quiet=True)
             validate.checkB20(bundle, "bundle", sub, c)
