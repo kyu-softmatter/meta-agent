@@ -1,0 +1,6 @@
+{
+  "task": "035",
+  "seat": "meta-macbook-20261201-1",
+  "released_at": "2026-12-01T15:16:42-08:00",
+  "why": "the meta part's code landed (hub template v5 and its builder 919c6a2, the v5 hub h2-bond-hub/0002 at 0dbc7f2); what remains is the outside test of the task's done-when, left to the next meta seat"
+}
