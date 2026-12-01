@@ -174,7 +174,7 @@
         "human",
         "hub"
       ],
-      "description": "human: the person's word, for any card; hub: the hub's run, for an assignment or a result only (check 25)"
+      "description": "human: the person's word, for any card; hub: the hub's run, for an assignment or a result, and for a hand-over between two of its members where the hub's policy rule holds (check 25; meta_agent/tasks/035)"
     },
     "released_by": {
       "enum": [
@@ -244,6 +244,37 @@
           }
         }
       ]
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "id",
+        "sha256",
+        "conditions"
+      ],
+      "properties": {
+        "policy": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the hub's hub_policy.json, relative to the receiving bundle's folder"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "sha256": {
+          "$ref": "common.schema.json#/$defs/sha256"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "the conditions the bridge computed as holding, the policy's"
+        }
+      },
+      "description": "on the hub's trigger, a hand-over names the policy under which the hub carried it; check 25 computes its conditions again"
     }
   },
   "required": [

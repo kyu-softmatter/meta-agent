@@ -1,0 +1,46 @@
+{
+  "card": "bridge_envelope",
+  "schema_version": "0.1",
+  "id": "env-thr-h2-bond-hub-bond-r1",
+  "revision": 1,
+  "author": "bridge",
+  "created_at": "2026-12-01T12:00:00Z",
+  "numbers": [],
+  "degraded": [],
+  "status": "draft",
+  "thread": "thr-h2-bond-hub-bond",
+  "round": 1,
+  "from": {
+    "agent": "qe-h2-bond",
+    "build": "qe-h2-bond/0001"
+  },
+  "to": {
+    "agent": "hoomd-h2-bond",
+    "build": "hoomd-h2-bond/0001"
+  },
+  "payload": {
+    "file": "r1_handover-h2-bond.json",
+    "card": "handover",
+    "id": "ho-h2-bond-hub-001",
+    "sha256": "sha256:9b1fd2ddfe435e162413d888de0e6b985c1ac9105c53d91d1a77e50fe2a06c1d",
+    "origin": "outbox/handover-h2-bond.json"
+  },
+  "trigger": "hub",
+  "released_by": "hub",
+  "released_at": "2026-12-01T12:00:00Z",
+  "ran_by": {
+    "by": "hub",
+    "session": "fixture-hub-session"
+  },
+  "rule": {
+    "policy": "../h2-bond-hub/hub_policy.json",
+    "id": "hp-h2-bond-hub-001",
+    "sha256": "sha256:f7cd34715848d51a9be78f6c2e882ebb516374e4d988772f379ffe068e1fdaaa",
+    "conditions": [
+      "declared",
+      "registry_unit",
+      "not_held",
+      "not_e6"
+    ]
+  }
+}

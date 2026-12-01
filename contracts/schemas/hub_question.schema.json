@@ -120,23 +120,50 @@
       "description": "the ids of the assignments the person agreed to; an assignment outside this list is a new list, shown to the person again"
     },
     "agreed": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "words",
-        "at"
-      ],
-      "properties": {
-        "words": {
-          "type": "string",
-          "minLength": 1,
-          "description": "the person's words agreeing to this list, verbatim"
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "words",
+            "at"
+          ],
+          "properties": {
+            "words": {
+              "type": "string",
+              "minLength": 1,
+              "description": "the person's words agreeing to this list, verbatim"
+            },
+            "at": {
+              "$ref": "common.schema.json#/$defs/datetime"
+            }
+          }
         },
-        "at": {
-          "$ref": "common.schema.json#/$defs/datetime"
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "by",
+            "policy",
+            "told_at"
+          ],
+          "properties": {
+            "by": {
+              "const": "hub"
+            },
+            "policy": {
+              "type": "string",
+              "minLength": 1,
+              "description": "the hub's hub_policy.json, whose list is tell_and_go"
+            },
+            "told_at": {
+              "$ref": "common.schema.json#/$defs/datetime",
+              "description": "when the hub told the person the list"
+            }
+          }
         }
-      },
-      "description": "the person's agreement to the list, once for the question; absent until given, and nothing is carried on the hub's trigger before it"
+      ],
+      "description": "the person's agreement to the list, once for the question; absent until given, and nothing is carried on the hub's trigger before it; or, where the hub's policy says tell_and_go (meta_agent/tasks/035), the hub's own going ahead, after it told the person the list"
     },
     "person_words": {
       "type": "array",

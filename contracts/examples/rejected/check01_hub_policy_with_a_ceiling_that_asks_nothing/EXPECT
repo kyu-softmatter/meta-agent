@@ -1,0 +1,3 @@
+check 1
+
+The hub's policy names dontAsk as the widest mode it may open a member's session in; a mode that asks nothing is never a ceiling.

@@ -88,6 +88,7 @@ import session_skills as session_skill_rules  # noqa: E402  (contracts/tools/ses
 import sheets as sheet_rules  # noqa: E402  (contracts/tools/sheets.py: a sheet's bounds recomputed, its safety rows)
 import tool_contracts as tool_contract_rules  # noqa: E402  (contracts/tools/tool_contracts.py: a contract's required names)
 import units as unit_rules  # noqa: E402  (contracts/tools/units.py: a factor between two registered units)
+import hub_rules  # noqa: E402  (contracts/tools/hub_rules.py: what a hub decides by itself under the person's policy)
 
 try:
     import jsonschema
@@ -888,22 +889,62 @@ def check12(cards, c, report, tree):
 CARRIED_CARDS = ("handover", "assignment", "result")
 
 
-def _check25_trigger(env, payload, r, report):
-    """On the hub's trigger the bridge carries an assignment or a result, never a hand-over between two members,
-    and the hub releases it and its session runs the tool; on the person's word the person releases it (the
-    person, 2026-11-20, 'Assign freely, carry on my word (Recommended)'; tasks/033)."""
+def _check25_trigger(env, payload, r, report, here=None, c=None):
+    """On the hub's trigger the bridge carries an assignment or a result, and a hand-over between two members of
+    the hub only where the rule of the hub's policy holds, computed again here; the hub releases it and its session
+    runs the tool. On the person's word the person releases it (the person, 2026-11-20, 'Assign freely, carry on
+    my word (Recommended)'; tasks/033; the person, 2026-12-01, 'Fixed rule you set (Recommended)', 'Hold and ask
+    you (Recommended)'; tasks/035)."""
     trigger, released = env.get("trigger"), env.get("released_by")
     by = (env.get("ran_by") or {}).get("by") if isinstance(env.get("ran_by"), dict) else None
     if trigger == "hub":
         if payload.get("card") == "handover":
-            report.fail(25, r, "a hand-over carried on the hub's trigger: a card of values crosses between two agents "
-                               "only on the person's word")
+            _check25_hub_handover(env, payload, r, report, here, c)
         if released != "hub" or by != "hub":
             report.fail(25, r, "on the hub's trigger the hub releases the card and its session runs the bridge; "
                                "released_by %r, ran_by %r" % (released, by))
     elif trigger == "human" and (released != "human" or by not in ("person", "session")):
         report.fail(25, r, "on the person's word the person releases the card, and the person or a session on the "
                            "person's words runs the bridge; released_by %r, ran_by %r" % (released, by))
+
+
+def _check25_hub_handover(env, payload, r, report, here, c):
+    """A hand-over carried on the hub's trigger names the hub's hub_policy.json, unchanged since the carry, beside
+    the members.json that lists both agents; and every condition of the person's rule holds for it, as
+    contracts/tools/hub_rules.py computes them. One that does not is held and crosses only on the person's word."""
+    rule = env.get("rule") if isinstance(env.get("rule"), dict) else None
+    if rule is None or here is None:
+        report.fail(25, r, "a hand-over carried on the hub's trigger names no hub policy; a card of values crosses "
+                           "between two agents on the hub's rule or on the person's word")
+        return
+    receiver = os.path.dirname(os.path.dirname(here))
+    ppath = os.path.normpath(os.path.join(receiver, *str(rule.get("policy") or "").split("/")))
+    if os.path.basename(ppath) != "hub_policy.json" or not os.path.isfile(ppath):
+        report.fail(25, r, "the envelope's policy %s is not a hub's hub_policy.json" % rule.get("policy"))
+        return
+    if "sha256:" + sha256_of(ppath) != rule.get("sha256"):
+        report.fail(25, r, "the hub's policy is not the bytes the envelope states: it changed after the carry")
+    try:
+        policy = load_json(ppath)
+    except (ValueError, UnicodeDecodeError):
+        policy = None
+    if not isinstance(policy, dict) or policy.get("card") != "hub_policy" or policy.get("id") != rule.get("id"):
+        report.fail(25, r, "the envelope's policy is not the hub_policy card %s" % rule.get("id"))
+        return
+    if not policy.get("person_words"):
+        report.fail(25, r, "the hub's policy quotes no words of the person; the rule is the person's")
+    members = _hub_root(os.path.dirname(ppath))
+    if members is None or not _agents_equal(policy.get("hub"), members.get("hub")):
+        report.fail(25, r, "the hub's policy is not beside the members.json of the hub it names")
+    else:
+        for side in ("from", "to"):
+            if not any(_agents_equal(m, payload.get(side)) for m in members.get("members") or []):
+                report.fail(25, r, "the hand-over's %s is not a member of the hub whose policy carried it" % side)
+    if sorted((policy.get("carry") or {}).get("conditions") or []) != sorted(hub_rules.RULE_CONDITIONS):
+        report.fail(25, r, "the hub's policy is not the person's four conditions %s" % (list(hub_rules.RULE_CONDITIONS),))
+    for line in hub_rules.carry_rule_failures(payload, receiver, c.units if c is not None else None):
+        report.fail(25, r, "carried on the hub's trigger though its rule does not hold (%s); it is held and put to "
+                           "the person, and crosses on their word" % line)
 
 
 def _hub_root(folder):
@@ -986,10 +1027,11 @@ def _check25_hub_card(path, data, name, here, r, envelopes_by_dir, report):
         item = data.get("list_item") or data.get("id")
         revisions = _hub_question_revisions(hub, data.get("question"))
         agreed = any(item in (q.get("assignments") or []) and isinstance(q.get("agreed"), dict)
-                     and str(q["agreed"].get("words") or "").strip() for q in revisions.values())
+                     and hub_rules.agreement_stands(hub, q["agreed"]) for q in revisions.values())
         if not agreed:
             report.fail(25, r, "the assignment is in no question of the hub whose list of assignments the person "
-                               "agreed to; a new assignment is a new list, shown to the person again")
+                               "agreed to, or the hub went ahead with after telling the person where its policy's "
+                               "list is tell_and_go; a new assignment is a new list, shown to the person again")
         if item != data.get("id"):
             first = None
             for an in sorted(os.listdir(here)):
@@ -1101,7 +1143,7 @@ def check25(cards, c, report, tree):
                 continue
             if p.get("card") != pl.get("card"):
                 report.fail(25, r, "the payload is a %s; the envelope says %s" % (p.get("card"), pl.get("card")))
-            _check25_trigger(data, p, r, report)
+            _check25_trigger(data, p, r, report, here, c)
             if p.get("id") != pl.get("id"):
                 report.fail(25, r, "the payload's id %r is not the envelope's %r" % (p.get("id"), pl.get("id")))
             if p.get("thread") != thread:
@@ -2075,6 +2117,7 @@ def checkB20(bundle, label, report, c, build=None, tree=None):
                 elif "sha256:" + sha256_of(card) != m.get("build_card_sha256"):
                     report.fail("B20", label, "member %s: build_card_sha256 is not the hash of %s's build card" % (
                         m.get("agent"), m.get("build")))
+    _checkB20_policy(bundle, label, report, c, deny if settings is not None else None)
     copy = os.path.join(bundle, "src", "bridge.py")
     if os.path.isfile(copy):
         tv = (build or {}).get("template_version")
@@ -2083,6 +2126,44 @@ def checkB20(bundle, label, report, c, build=None, tree=None):
         if ref and sha256_of(ref) != sha256_of(copy):
             report.fail("B20", label, "src/bridge.py is not the bytes of %s: the hub carries the bridge unchanged" %
                         ("its template's src/bridge.py" if tv and "templates" in ref else "contracts/tools/bridge.py"))
+
+
+def _hub_template_version(bundle):
+    try:
+        t = load_json(os.path.join(bundle, "TEMPLATE.json"))
+    except (OSError, ValueError, UnicodeDecodeError):
+        return None
+    m = re.match(r"^v([0-9]+)$", str((t or {}).get("version") or "")) if isinstance(t, dict) else None
+    return int(m.group(1)) if m else None
+
+
+def _checkB20_policy(bundle, label, report, c, deny):
+    """From hub template v5 a hub carries hub_policy.json, a hub_policy card naming the hub of its members.json,
+    written from the person's words, and its settings deny a session's edit of it (meta_agent/tasks/035; the
+    person, 2026-12-01)."""
+    v = _hub_template_version(bundle)
+    if v is None or v < 5:
+        return
+    ppath = os.path.join(bundle, "hub_policy.json")
+    if not os.path.isfile(ppath):
+        report.fail("B20", label, "a hub of template v5 or later carries hub_policy.json, what it decides by itself "
+                                  "under the person's words; it is missing")
+        return
+    try:
+        policy = load_json(ppath)
+    except (ValueError, UnicodeDecodeError):
+        policy = None
+    errors = list(c.validator("hub_policy").iter_errors(policy)) if isinstance(policy, dict) else ["not an object"]
+    for e in errors[:3]:
+        report.fail("B20", label, "hub_policy.json is not a hub_policy card: %s" % (getattr(e, "message", e),))
+    members = _hub_root(bundle)
+    if isinstance(policy, dict) and members is not None and not _agents_equal(policy.get("hub"), members.get("hub")):
+        report.fail("B20", label, "hub_policy.json names another hub than members.json")
+    if deny is not None:
+        for tool in ("Edit", "Write"):
+            if "%s(hub_policy.json)" % tool not in deny:
+                report.fail("B20", label, ".claude/settings.json does not deny %s(hub_policy.json): the policy is the "
+                                          "person's, and the hub's session does not write it" % tool)
 
 
 def run_bundle_checks(bundle, c, report, checks, knowledge_root, label=None, build=None, tree=None):

@@ -1,0 +1,3 @@
+check 25
+
+The DFT agent's hand-over of the H2 bond is held, and the hub carried it to the MD agent on its own trigger; the rule's not_held condition fails, so it crosses only on the person's word.
