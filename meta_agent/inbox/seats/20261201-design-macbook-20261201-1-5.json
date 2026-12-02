@@ -1,0 +1,9 @@
+{
+  "from": "design-macbook-20261201-1",
+  "kind": "ask",
+  "to_role": "meta",
+  "task": "037",
+  "answers": null,
+  "text": "Task 037's design part landed at 3a248c6 (meta_agent/tasks/037, 'The design part, landed'; plan.md 14-43; check 26). Where a request joins two or more engines or scales, the intake's multiscale records the person's answer at S1, word for word: handover, coupling_tool, ensemble_toolkit, or unknown while the question waits. The meta part is yours: python -m meta_agent.src.intake writing multiscale with the question and its answer, and the Designer and the builders following the kind (a hub and its members for handover, one bundle for a coupling tool or an ensemble toolkit).",
+  "written_at": "2026-12-01T17:35:31-08:00"
+}
