@@ -33,7 +33,7 @@ from meta_agent.tests import test_template_v40 as v40
 from meta_agent.tests.test_hub_template_v1 import (BUILDS, DFT, MD, PURPOSE, REPO, VALIDATE, WORDS, copy_build, draft,
                                                    fake_claude, lay_out, ok, run)
 
-V5 = "v5"
+V5 = "v5"          # each build here names the version, so the test does not depend on contracts/tools as they now are
 ASKS = "run your engine; this assignment carries no setting"
 KT = "for the MD run the thermostat kT is 1"
 
@@ -50,16 +50,18 @@ class TheBuilder(unittest.TestCase):
         for b in (DFT, MD):
             copy_build(BUILDS, os.path.join(self.root, "builds"), b)
 
-    def test_v5_is_the_latest_and_writes_the_persons_policy(self):
-        self.assertEqual(hubs_mod.LATEST, V5)
+    def test_v5_builds_as_it_was_made_and_writes_the_persons_policy(self):
+        # v5 was the latest when this test was written; each build here names v5 and compares with v5's own src/ copies,
+        # as 5dfb130 did for v2 to v4 (the design role's ask 20261201-design-macbook-20261201-1-2)
         out = hubs_mod.build("h2-bond-hub", [DFT, MD], PURPOSE, "lab-kyu-softmatter", "meta-macbook-20261201-1",
-                             root=self.root)
+                             root=self.root, template=V5)
         self.assertEqual(out["gate"], "pass", out["gate_printed"])
         bundle = os.path.join(self.root, "builds", "h2-bond-hub", "0001", "bundle")
-        for mine, theirs in (("src/bridge.py", "tools/bridge.py"), ("src/hub_rules.py", "tools/hub_rules.py"),
-                             ("units.json", "units.json")):
+        for mine in ("src/bridge.py", "src/hub_rules.py"):
             self.assertEqual(cards.sha256_file(os.path.join(bundle, *mine.split("/"))),
-                             cards.sha256_file(os.path.join(REPO, "contracts", *theirs.split("/"))))
+                             cards.sha256_file(os.path.join(hubs_mod.SOURCES[V5], *mine.split("/"))))
+        self.assertEqual(cards.sha256_file(os.path.join(bundle, "units.json")),             # the registry as the build found it
+                         cards.sha256_file(os.path.join(REPO, "contracts", "units.json")))
         self.assertEqual(cards.load_json(os.path.join(bundle, "TEMPLATE.json"))["version"], V5)
         pol = cards.load_json(os.path.join(bundle, "hub_policy.json"))
         self.assertEqual((pol["list"], pol["release"], pol["ceiling_mode"]), ("tell_and_go", "answered_by_card", None))
@@ -78,12 +80,13 @@ class TheBuilder(unittest.TestCase):
         for bad in (("dontAsk", "the person's words", "2026-12-01"), ("auto", "", "2026-12-01"),
                     ("auto", "the person's words", "today")):
             with self.assertRaises(ValueError):
-                hubs_mod.build("h2-bond-hub", [DFT, MD], PURPOSE, "lab", "seat", root=self.root, ceiling=bad)
+                hubs_mod.build("h2-bond-hub", [DFT, MD], PURPOSE, "lab", "seat", root=self.root, ceiling=bad,
+                               template=V5)
         self.assertFalse(os.path.exists(os.path.join(self.root, "builds", "h2-bond-hub")))
         with self.assertRaises(ValueError):                                   # v4 carries no policy, so no ceiling
             hubs_mod.build("h2-bond-hub", [DFT, MD], PURPOSE, "lab", "seat", root=self.root, template="v4",
                            ceiling=("plan", "the person's words", "2026-12-01"))
-        out = hubs_mod.build("h2-bond-hub", [DFT, MD], PURPOSE, "lab", "seat", root=self.root,
+        out = hubs_mod.build("h2-bond-hub", [DFT, MD], PURPOSE, "lab", "seat", root=self.root, template=V5,
                              ceiling=("acceptEdits", "the person's words naming it", "2026-12-01"))
         pol = cards.load_json(os.path.join(self.root, "builds", "h2-bond-hub", "0001", "bundle", "hub_policy.json"))
         self.assertEqual(pol["ceiling_mode"], {"mode": "acceptEdits", "words": "the person's words naming it",
@@ -98,12 +101,15 @@ class TheBuilder(unittest.TestCase):
         self.assertIn("are not in", str(e.exception))
 
     def test_the_latest_refuses_rules_that_are_not_contracts_tools(self):
+        # the builder's refusal alone: the bridge is the latest version's own copy, and the rules a changed copy of it
+        latest = hubs_mod.SOURCES[hubs_mod.LATEST]
         changed = os.path.join(self.tmp, "hub_rules.py")
-        shutil.copyfile(hubs_mod.RULES, changed)
+        shutil.copyfile(os.path.join(latest, "src", "hub_rules.py"), changed)
         with open(changed, "a") as f:
             f.write("# a line the rules gained after this version was made\n")
         self.addCleanup(setattr, hubs_mod, "RULES", hubs_mod.RULES)
-        hubs_mod.RULES = changed
+        self.addCleanup(setattr, hubs_mod, "BRIDGE", hubs_mod.BRIDGE)
+        hubs_mod.RULES, hubs_mod.BRIDGE = changed, os.path.join(latest, "src", "bridge.py")
         with self.assertRaises(ValueError) as e:
             hubs_mod.build("h2-bond-hub", [DFT, MD], PURPOSE, "lab", "seat", root=self.root)
         self.assertIn("hub_rules.py", str(e.exception))
@@ -115,7 +121,7 @@ class TheBuilder(unittest.TestCase):
         self.assertEqual(c, 4, out)                                           # two agents hand over, and no hub is there
         g = json.loads(out)["groups"]
         self.assertEqual([(x["agents"], x["needs_a_hub"]) for x in g], [(["hoomd-h2-bond", "qe-h2-bond"], True)])
-        hubs_mod.build("h2-bond-hub", [DFT, MD], PURPOSE, "lab", "seat", root=self.root)
+        hubs_mod.build("h2-bond-hub", [DFT, MD], PURPOSE, "lab", "seat", root=self.root, template=V5)
         self.assertEqual(hubs_mod.needed(self.root)[0]["hub"], "h2-bond-hub/0001")
         c, out = run(REPO, "-m", "meta_agent.src.build.hubs", "needed", "--root", self.root)
         self.assertEqual(c, 0, out)
@@ -132,7 +138,8 @@ class DftThenMd(unittest.TestCase):
         root = os.path.join(self.tmp, "meta_agent")
         for b in (DFT, MD):
             copy_build(BUILDS, os.path.join(root, "builds"), b)
-        hubs_mod.build("h2-bond-hub", [DFT, MD], PURPOSE, "lab-kyu-softmatter", "meta-macbook-20261201-1", root=root)
+        hubs_mod.build("h2-bond-hub", [DFT, MD], PURPOSE, "lab-kyu-softmatter", "meta-macbook-20261201-1", root=root,
+                       template=V5)
         self.run_dir, self.hub = lay_out(self, self.tmp, "h2-bond-hub/0001", {
             DFT: os.path.join(BUILDS, "qe-h2-bond", "0004", "bundle"), MD: os.path.join(BUILDS, "hoomd-h2-bond", "0004", "bundle")})
         self.dft = os.path.join(self.run_dir, "qe-h2-bond-0004")
@@ -277,7 +284,7 @@ class ThreeEnginesOneHub(unittest.TestCase):
                              {"card": "build", "bundle_path": b, "bundle_sha256": cards.sha256_tree(b)})
             self.bundles[n + "/0001"] = b
         out = hubs_mod.build("waveguide-heating-hub", [n + "/0001" for n in self.NAMES], PURPOSE, "lab", "seat", root=root,
-                             ceiling=("acceptEdits", self.CEILING, "2026-12-01"))
+                             template=V5, ceiling=("acceptEdits", self.CEILING, "2026-12-01"))
         self.assertEqual(out["gate"], "pass", out["gate_printed"])
         self.run_dir, self.hub = lay_out(self, self.tmp, "waveguide-heating-hub/0001", self.bundles)
         self.meep = os.path.join(self.run_dir, "meep-waveguide-absorption-0001")
