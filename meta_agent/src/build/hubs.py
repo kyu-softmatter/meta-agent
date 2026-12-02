@@ -33,6 +33,10 @@ v5  (tasks/035; the person, 2026-12-01, docs/ideas/20261201.md) the hub decides 
     two members on the hub's trigger where the rule holds and holds and asks otherwise; tell and go go ahead with a list
     after telling the person; release --answered-by releases what another card answers, naming and quoting it; open
     refuses a mode above the ceiling and asks the person's words while none is written.
+v6  (tasks/035, 'The meta role's four asks, answered') a release, by the person or the hub, is a hub_release card in
+    releases/; a stop is the question's next revision with stopped; a ceiling the person names after the build is the
+    policy's next revision, v<N>_hub_policy.json, written by `hub.py ceiling` on their words, and the hub and its bridge
+    decide under the latest revision; the settings deny every policy revision's edit and releases/'.
 
 `needed` reads the latest build of each agent in builds/ and groups the agents whose envelope/handovers.json give to or
 take from one another: two or more agents of one group work on one question, and since 2026-12-01 a hub is the only
@@ -65,8 +69,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))          # meta_agent/
 REPO = os.path.dirname(ROOT)
 SOURCES = {"v1": os.path.join(HERE, "hub_template_v1"), "v2": os.path.join(HERE, "hub_template_v2"),
            "v3": os.path.join(HERE, "hub_template_v3"), "v4": os.path.join(HERE, "hub_template_v4"),
-           "v5": os.path.join(HERE, "hub_template_v5")}
-LATEST = "v5"
+           "v5": os.path.join(HERE, "hub_template_v5"), "v6": os.path.join(HERE, "hub_template_v6")}
+LATEST = "v6"
 BRIDGE = os.path.join(REPO, "contracts", "tools", "bridge.py")
 RULES = os.path.join(REPO, "contracts", "tools", "hub_rules.py")
 UNITS = os.path.join(REPO, "contracts", "units.json")
