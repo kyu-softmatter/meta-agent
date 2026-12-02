@@ -1,6 +1,6 @@
 # 005 — auto-ontology-mcp as M2's working index
 
-**Status:** open, 2026-11-07. Opened by the design seat on the person's words ("고고" to the coexistence recommendation, `../../docs/ideas/20261107.md`). Nothing is installed or written yet; `meta_agent/knowledge/` does not exist.
+**Status:** open, 2026-11-07. Opened by the design seat on the person's words ("Go go" (rendered in English) to the coexistence recommendation, `../../docs/ideas/20261107.md`). Nothing is installed or written yet; `meta_agent/knowledge/` does not exist.
 
 **Seat:** a `meta-…` seat (self-registered under the standing rule of 2026-11-09, or seated by the person) for this task, for `src/` and `tests/`. The pin in `../../tools.lock.json`, the installer in `../../bootstrap.py`, the entry in `../../.mcp.json` and the check on `tools.lock.json` (plan.md 14-23(c)) are the design seat's and land first, in their own commit, so that the meta seat's run starts from a computer `bootstrap.py check` calls complete.
 

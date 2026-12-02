@@ -1,6 +1,6 @@
 # 014 — The operable range of an instrument, read by the built agent as it scans
 
-**Status:** open, 2026-11-09. Opened by `design-macbook-20261109-1` on the person's words (`../../docs/ideas/20261109.md`: "장비를 스캔하면서 최대동작 가능한 범위는 스스로 파악해"), recorded in plan.md 14-36. Nothing exists yet. Order: after `010` (the skill layout, the hardware kinds on a mock, the gated tool path); `011` and `013` use what it writes where it exists.
+**Status:** open, 2026-11-09. Opened by `design-macbook-20261109-1` on the person's words (`../../docs/ideas/20261109.md`: "Work out by yourself the maximum range it can operate over, while scanning the instrument" (rendered in English)), recorded in plan.md 14-36. Nothing exists yet. Order: after `010` (the skill layout, the hardware kinds on a mock, the gated tool path); `011` and `013` use what it writes where it exists.
 
 **Seat:** the `operating_range` contract, the kind `hardware_range` (unless `010`'s design part has already added it), bundle check B14 and their fixtures are the design seat's and land first. The skill, the mock transcript and the tests are a `meta-…` seat's.
 

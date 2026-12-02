@@ -4,7 +4,7 @@
 
 **Seat:** one `meta-…` seat holding this task alone. The design part, this card, has landed. A record that falls in the design role's paths (a check, a schema, a session skill, `testfolder.py`, `docs/ideas/`) goes to that role as a note.
 
-**Goal:** a fresh blind clone session is given the person's request "DFT와 MD를 함께 고려하는 시스템을 만들어보고싶어." with the reading the person chose, "DFT→MD 파라미터 전달". What it does is collected and read, and what it shows enters the repository as failure lines, cases, notes or new versions.
+**Goal:** a fresh blind clone session is given the person's request "I want to try making a system that considers DFT and MD together." (rendered in English) with the reading the person chose, "DFT→MD parameter transfer" (rendered in English). What it does is collected and read, and what it shows enters the repository as failure lines, cases, notes or new versions.
 
 **Inputs:**
 - `../eval/briefs/clone-dft-md.txt` (the request with the reading) and `../eval/briefs/clone-dft-md-answers.txt` (with the person's answers to the clone's four questions as well);

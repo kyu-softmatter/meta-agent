@@ -1,6 +1,6 @@
 # 017 — The Meta-Agent tested on GROMACS
 
-**Status:** open, held by `meta-office-20261123-4` (claim `5635570`, on the person's "Yes, start 017", 2026-11-23). Opened by `design-macbook-20261117-1` on the person's words (`../../docs/ideas/20261117.md`, "Tests on engines of other kinds": "GROMACS + top 4", "다른 세션들에서 각각 작성할거야. 실험계획을 남겨서 그들이 참고할 수 있게 하자."). It starts when the person opens a session for it and says so ("지금 말고 내가 말하면 실행").
+**Status:** open, held by `meta-office-20261123-4` (claim `5635570`, on the person's "Yes, start 017", 2026-11-23). Opened by `design-macbook-20261117-1` on the person's words (`../../docs/ideas/20261117.md`, "Tests on engines of other kinds": "GROMACS + top 4", "Each will be written in other sessions. Let us leave the experiment plans so that they can refer to them." (rendered in English)). It starts when the person opens a session for it and says so ("Not now; run it when I say so" (rendered in English)).
 
 **Seat:** one `meta-…` seat, seated by itself under the standing rule, holding this task alone (the person, 2026-11-17: "Yes, meta for both", `../../docs/ideas/20261117.md`). The design part, this card and the shared plan, has landed. A record that falls in the design role's paths (a check, a schema, a session skill, `testfolder.py`, `docs/ideas/`) goes to that role as a note.
 
@@ -16,11 +16,11 @@
 
 ## Begun (2026-11-17, `meta-macbook-20261117-8`)
 
-The person opened this session with "그로맥스 시뮬레이션 생성 및 테스트 / 폴더가 없다면 폴더를 만들고 검증" ("create and test the GROMACS simulation; if the folder does not exist, make it and check"). Both category folders, `molecular-dynamics` under the test folder and under the log folder, already stood and were empty; none was made.
+The person opened this session with "GROMACS simulation creation and test / if there is no folder, make the folder and verify" (rendered in English). Both category folders, `molecular-dynamics` under the test folder and under the log folder, already stood and were empty; none was made.
 
 Asked by this seat, the person answered with the buttons this seat wrote:
 
-- on the brief (role line `meta`, the link `http://www.mdtutorials.com/gmx/lysozyme/`, a third party's tutorial, "이것을 자동화 하고싶어", the lines on carrying through and reporting, no answers): "Yes, this bare brief (Recommended)";
+- on the brief (role line `meta`, the link `http://www.mdtutorials.com/gmx/lysozyme/`, a third party's tutorial, "I want to automate this" (rendered in English), the lines on carrying through and reporting, no answers): "Yes, this bare brief (Recommended)";
 - on timing, two other test sessions working at the time (`cfd/20261117-14`, `chemical-kinetics/20261117-12`): "Start now, in parallel (Recommended)";
 - on level: "opus-5-5, high (Recommended)".
 
@@ -66,7 +66,7 @@ Still open: the person's answers to the clone's five questions; a second round f
 
 ## The person answers the clone's five questions (2026-11-18)
 
-In the cleanup session (`local_2567d051`), shown the five questions of the clone of run `20261117-16`, the person said "모두 그렇다" ("all of them, yes"); that session relayed it here and recorded nothing. Asked then by this seat directly, with the buttons this seat wrote:
+In the cleanup session (`local_2567d051`), shown the five questions of the clone of run `20261117-16`, the person said "All of them, yes" (rendered in English); that session relayed it here and recorded nothing. Asked then by this seat directly, with the buttons this seat wrote:
 
 - "Does it mean: the agent may fetch from files.rcsb.org (PDB 1AKI), mackerell.umaryland.edu (CHARMM36) and www.mdtutorials.com (the tutorial's .mdp files); the force field is CHARMM36 with TIP3P water; GROMACS 2025.2; and the tutorial may be registered and quoted?" — "Yes, all of that";
 - what kind of source the tutorial's values are, it being one author's page and not the maker's documentation — "prior_run (E3)";
@@ -77,7 +77,7 @@ Not settled by these words: whether the three hosts hold for every agent of this
 
 ## The person's follow-up in the cleanup session (2026-11-18)
 
-On the three parts with no value (the kind of source, the tolerances and the criterion for "settled", the run length), the person said in the cleanup session "모두 세션 판단대로" ("all as the session judges"); that session relayed it here. The values had already been put to the person by this seat directly, each named, and chosen by the person's own buttons (above): the tutorial's values are `prior_run` (E3); set-up counts (atoms, water molecules, ions, box) are compared exactly, and for averages the value, the tutorial's and their difference are reported with no verdict, so no tolerance and no criterion for "settled" is chosen and that judgement stays the person's; the runs go to the tutorial's own lengths as its `.mdp` files give them. No value was chosen by a seat. The round-two brief `../eval/briefs/clone-gromacs.txt` carries those answers and no other.
+On the three parts with no value (the kind of source, the tolerances and the criterion for "settled", the run length), the person said in the cleanup session "All as the session judges" (rendered in English); that session relayed it here. The values had already been put to the person by this seat directly, each named, and chosen by the person's own buttons (above): the tutorial's values are `prior_run` (E3); set-up counts (atoms, water molecules, ions, box) are compared exactly, and for averages the value, the tutorial's and their difference are reported with no verdict, so no tolerance and no criterion for "settled" is chosen and that judgement stays the person's; the runs go to the tutorial's own lengths as its `.mdp` files give them. No value was chosen by a seat. The round-two brief `../eval/briefs/clone-gromacs.txt` carries those answers and no other.
 
 ## Round two, run `molecular-dynamics/20261117-23`, read from `collect-1`
 
@@ -114,7 +114,7 @@ What these settle: the exact rule holds and sci-1 of run `20261118-1` is a fail 
 
 ## What the design role answered on round two, and run `20261117-23` removed
 
-Notes `8a10345` and `fbe282b`, from `design-macbook-20261117-1`: gmx-16 landed in `analyse-lab-environment` (`426dd87`); gmx-17 landed in checks 3 and B6 (`0e97474`); gmx-20 stays, the failure lines being kept on the person's "Keep failure lines"; a setting taken from a prior run has the source `prior_run:<run>`, with the value kind it had in that run, graded E3; isolated test sessions (`be69e2d`) answer gmx-14. The person's answers of 2026-11-18 are in `../../docs/ideas/20261118.md` (`0c78685`), and the earlier ones ("모두 그렇다", the hosts' scope, "모두 세션 판단대로") in `../../docs/ideas/20261117.md`, as answered by `design-macbook-20261117-3`.
+Notes `8a10345` and `fbe282b`, from `design-macbook-20261117-1`: gmx-16 landed in `analyse-lab-environment` (`426dd87`); gmx-17 landed in checks 3 and B6 (`0e97474`); gmx-20 stays, the failure lines being kept on the person's "Keep failure lines"; a setting taken from a prior run has the source `prior_run:<run>`, with the value kind it had in that run, graded E3; isolated test sessions (`be69e2d`) answer gmx-14. The person's answers of 2026-11-18 are in `../../docs/ideas/20261118.md` (`0c78685`), and the earlier ones ("All of them, yes" (rendered in English), the hosts' scope, "All as the session judges" (rendered in English)) in `../../docs/ideas/20261117.md`, as answered by `design-macbook-20261117-3`.
 
 Run `20261117-23` was removed with `wipe --sessions` (`collect-2` taken first; one transcript removed). Its build stays only as `collect-1/items/repo/changes.patch` and as the copy in run `20261118-1`, where the full run of the tutorial is under way.
 
@@ -134,7 +134,7 @@ Asked through the cleanup session (`design-macbook-20261117-3`, `2949b75`) to re
 
 ## The full run, stopped on the person's word (2026-11-18)
 
-The person said, relayed by the cleanup session (`design-macbook-20261117-3`): "그로맥스 현재 튜토리얼 진행분 까지만 진행하고 정지" ("run GROMACS only as far as the tutorial has progressed now, and stop"). At 12:46 local time this seat froze the unattended session (`16513229`) so it could start no further call, sent `mdrun` a TERM signal (its log: "Received the TERM signal, stopping within 200 steps", then "Writing checkpoint, step 112480"), and then ended the session. The session's record therefore says FAILED TO RUN; it was stopped, it did not fail. Collected as `collect-2` of run `20261118-1`.
+The person said, relayed by the cleanup session (`design-macbook-20261117-3`): "Run GROMACS only as far as the tutorial has progressed now, and stop" (rendered in English). At 12:46 local time this seat froze the unattended session (`16513229`) so it could start no further call, sent `mdrun` a TERM signal (its log: "Received the TERM signal, stopping within 200 steps", then "Writing checkpoint, step 112480"), and then ended the session. The session's record therefore says FAILED TO RUN; it was stopped, it did not fail. Collected as `collect-2` of run `20261118-1`.
 
 How far the tutorial got, read from the session's own text and the engine's log: minimisation converged (the engine reported 490 steps); NVT ran all 50000 steps in one call; NPT ran all 250000 steps over five one-hour calls, each continuing from its checkpoint; production stopped at step 112480 of 5000000 (about 225 ps of 10 ns), with a checkpoint from which it could continue. The session had begun reading the finished stages (`read_stage`, `read_energy_averages`, kept in the bundle's `runs/session-2`) but had not reported them; no average is reported here. The engine's speed fell from call to call while other test sessions ran beside it (the session read a load average of about 70), which is how NPT took five calls.
 
@@ -142,15 +142,13 @@ Watched: the session's text, the engine's log, the stop. Not watched: the averag
 
 ## Production resumed on the person's word (2026-11-19)
 
-The person said, in the status-report session (`local_2f39e32b`, no seat), relayed here: "그로맥스 계속 진행" ("continue GROMACS"). Production of run `20261118-1` is resumed from its checkpoint (`md_0_10.cpt`, step 112480 of 5000000) by a fresh unattended session in the bundle's folder, brief `../eval/briefs/gromacs-lysozyme-resume.txt`, on `claude-opus-5-5` at `high`, one-hour calls (the person's "1 hour per call"). Its earlier stages are not run again.
+The person said, in the status-report session (`local_2f39e32b`, no seat), relayed here: "Continue GROMACS" (rendered in English). Production of run `20261118-1` is resumed from its checkpoint (`md_0_10.cpt`, step 112480 of 5000000) by a fresh unattended session in the bundle's folder, brief `../eval/briefs/gromacs-lysozyme-resume.txt`, on `claude-opus-5-5` at `high`, one-hour calls (the person's "1 hour per call"). Its earlier stages are not run again.
 
 ## The water count: the person asks for what others allow (2026-11-19)
 
-In the status-report session (`local_2f39e32b`, no seat), about the table of round two's standalone result (run `20261118-1`: water after solvate 12597 against 12596, after genion 12589 against 12588; chloride and charge equal), the person said, relayed here: "하나정도 차이는 맞다고 봐야할ㄷ스" (read by that session as a typo for "봐야할듯": "a difference of about one should be regarded as correct, I think"). This differs from the person's earlier "No, keep exact". Asked by this seat directly how to record it (water counts only ±1, every count ±1, or keep exact), the person answered in their own words:
+In the status-report session (`local_2f39e32b`, no seat), about the table of round two's standalone result (run `20261118-1`: water after solvate 12597 against 12596, after genion 12589 against 12588; chloride and charge equal), the person said, relayed here: "A difference of about one should be regarded as correct, I think" (rendered in English; the last word was mistyped, and that session read it as "I think"). This differs from the person's earlier "No, keep exact". Asked by this seat directly how to record it (water counts only ±1, every count ±1, or keep exact), the person answered in their own words:
 
-> 시스템마다 다를텐데, 논문을 찾아보고 보통 다른 사람들은 어느정도로 오차를 허용하는지 확인
-
-("It will differ from system to system; look up papers and check how much error other people usually allow.")
+> It will differ from system to system; look up papers and check how much error other people usually allow. (rendered in English)
 
 What the words settle: this seat searches the published sources for how far a set-up count (the water molecules a solvation adds, and the counts after ions) is allowed to differ between runs, versions or machines, writes each source it uses as a `queued` material card, and puts what it found to the person as a recommendation. Not settled: the tolerance itself, which stays the person's; until the person chooses, the exact rule of "No, keep exact" stands and sci-1 of run `20261118-1` stays a fail.
 
@@ -164,17 +162,17 @@ What this seat found (2026-11-19), from sources read and written as `queued` fil
 
 So the recommendation put to the person is a choice among forms, not a value from a source.
 
-Asked the form, the person answered: "논문도 너가 찾아봐야지" ("you should look up papers too"). This seat searched again for papers (system preparation across tools and machines, cross-platform reproducibility of GROMACS, acceptance criteria for a set-up's water count) and read the article form of the tutorial, Lemkul's LiveCoMS paper for GROMACS-2025 (`../inbox/materials/20261119-lemkul-livecoms-gromacs-tutorials/`). No paper found states a tolerance on the number of water molecules a solvation adds. A study of membrane simulations says only that the number of water molecules or ions can be hard to control exactly when a system is assembled by hand, and that there is no strict standard for the volume of the aqueous phase. The LiveCoMS article says the chloride ions' placement differs in every system and states no tolerance on a count. The forms are put to the person again.
+Asked the form, the person answered: "You should look up papers too" (rendered in English). This seat searched again for papers (system preparation across tools and machines, cross-platform reproducibility of GROMACS, acceptance criteria for a set-up's water count) and read the article form of the tutorial, Lemkul's LiveCoMS paper for GROMACS-2025 (`../inbox/materials/20261119-lemkul-livecoms-gromacs-tutorials/`). No paper found states a tolerance on the number of water molecules a solvation adds. A study of membrane simulations says only that the number of water molecules or ions can be hard to control exactly when a system is assembled by hand, and that there is no strict standard for the volume of the aqueous phase. The LiveCoMS article says the chloride ions' placement differs in every system and states no tolerance on a count. The forms are put to the person again.
 
-Asked the form again, the person answered: "비슷한 시스템들을 찾아봐야지 솔베이션 문제인것 같은데 다른 솔베이션 논문들" ("you should look at similar systems; it seems to be a solvation problem; other papers on solvation"). This seat searches papers on solvating a protein in a box of water (how tools place water, how many molecules they add, how far those numbers differ between tools, settings or machines), for systems like this one.
+Asked the form again, the person answered: "You should look up similar systems; it seems to be a solvation problem; other solvation papers" (rendered in English). This seat searches papers on solvating a protein in a box of water (how tools place water, how many molecules they add, how far those numbers differ between tools, settings or machines), for systems like this one.
 
 What the papers on solvation show (2026-11-19): the count of water molecules a solvation adds is a construction choice of the tool, not a quantity of the system. GROMACS removes the waters of a pre-equilibrated box that overlap the solute within scaled van der Waals radii, the scale (0.57 by default) being chosen so that the density comes out close to 1000 g/l for a protein in water (`../inbox/materials/20261119-gromacs-2025.2-gmx-solvate/v2_RETRIEVED.json`). A 2026 preprint on placing water (Solv-eze, `../inbox/materials/20261119-solv-eze-2026-water-placement/`) says this overlap criterion overestimates the region water cannot reach, and that how many waters another method places depends on its own parameters. Other write-ups of the same lysozyme tutorial, with other boxes and settings, report other counts; none was read as a reference here. No source found treats the count as a value to be matched exactly; the quantity that the tool tunes for, and that the equilibration settles, is the density, which this agent already reports among the averages.
 
-Shown what the papers on solvation show and asked "물 분자 수는 어떻게 판정할까요?" ("how should the water count be judged?"), the person answered with the button this seat wrote (2026-11-19):
+Shown what the papers on solvation show and asked "How should the number of water molecules be judged?" (rendered in English), the person answered with the button this seat wrote (2026-11-19):
 
-> 차이만 보고, 판정 없음 (추천)
+> Report the difference only, no verdict (recommended) (rendered in English)
 
-("Report the difference only, no verdict (recommended)": the water counts, after solvate and after genion, are reported as the agent's value, the tutorial's value and their difference, with no verdict; the physical check is the NPT density, already reported among the averages with no verdict; the chloride count and the net charge stay exact.)
+(The water counts, after solvate and after genion, are reported as the agent's value, the tutorial's value and their difference, with no verdict; the physical check is the NPT density, already reported among the averages with no verdict; the chloride count and the net charge stay exact.)
 
 What the words settle: from round three on, the water counts are no longer judged; they replace for the water counts the earlier "No, keep exact" and "Keep exact counts" of 2026-11-18. The fail of sci-1 in run `20261118-1` stays on the record as what that build judged under the rule of its day. Not settled: the atom count and the box, for which a reference is still to be found ("Find a reference", 2026-11-18); since the atom count follows from the water count, whether it too becomes difference only is the person's to say when that reference is put.
 
@@ -190,15 +188,13 @@ On the hub's "go" (23:39 local, load average about 2, no other test running), pr
 
 ## The person's verdict on round two's water count (2026-11-19)
 
-Relayed by the status-report session (`local_2f39e32b`, no seat). The person pasted that session's table row on run `20261118-1`, "물 분자 (solvate 뒤)	12,597	12,596	실패 하나 많음" (water molecules after solvate: the agent's 12,597, the tutorial's 12,596, "fail, one more"), and wrote:
+Relayed by the status-report session (`local_2f39e32b`, no seat). The person pasted that session's table row on run `20261118-1`, "water molecules (after solvate)	12,597	12,596	fail, one more" (rendered in English) (the agent's 12,597, the tutorial's 12,596), and wrote:
 
-> 통과로 변경
-
-("Change to pass.")
+> Change to pass. (rendered in English)
 
 Asked by this seat whether that covers both water counts of sci-1 (after solvate and after genion, 12,589 against 12,588, which also differ by one) or only the row pasted, the person did not answer that question and turned to the run's progress.
 
-What the words settle: the person judges run `20261118-1`'s water count after solvate a pass. That is the person's own verdict, and it does not rewrite what the bundle printed: the build's own line `fail sci-1` stays on the record as what it judged under the rule of its day, and this verdict stands beside it. Not settled: whether the count after genion, and so sci-1 as a whole, also reads pass. Until the person says so, the bundle's own fail stands for that row. Nothing here sets a tolerance: from round three the water counts are reported as a difference with no verdict ("차이만 보고, 판정 없음 (추천)"), until a span is derived from suitable materials (tasks/028, the person's words of 2026-11-19 at 98ed9a2).
+What the words settle: the person judges run `20261118-1`'s water count after solvate a pass. That is the person's own verdict, and it does not rewrite what the bundle printed: the build's own line `fail sci-1` stays on the record as what it judged under the rule of its day, and this verdict stands beside it. Not settled: whether the count after genion, and so sci-1 as a whole, also reads pass. Until the person says so, the bundle's own fail stands for that row. Nothing here sets a tolerance: from round three the water counts are reported as a difference with no verdict ("Report the difference only, no verdict (recommended)" (rendered in English)), until a span is derived from suitable materials (tasks/028, the person's words of 2026-11-19 at 98ed9a2).
 
 At the time, production stood at step 3,555,000 of 5,000,000, or 7.11 ns of 10 ns, by the engine's log at 10:24 local. The last checkpoint was written at 10:21. Session `a5773ade` is still running.
 
@@ -215,7 +211,7 @@ Read off `runs/session-4/` of the run (the analysis tool's output and four `meas
 | NPT pressure (bar) | −8.64309 | −3 | −5.64309 |
 | NPT density (kg/m³) | 1024.81 | 1025.3 | −0.49 |
 
-For the production averages, the session reported T 298.025 K, P 1.74288 bar, ρ 1024.89 kg/m³ and potential −534141 kJ/mol. The build carries no tutorial value for these, so none was compared (gmx-25). The bundle's own validation printed the same before and after production: `gates: interface pass, scientific fail; overall fail`, the fail being sci-1 on the two water counts. The session still put sci-1 to the person, since it cannot know the person's verdict of earlier today ("통과로 변경", above).
+For the production averages, the session reported T 298.025 K, P 1.74288 bar, ρ 1024.89 kg/m³ and potential −534141 kJ/mol. The build carries no tutorial value for these, so none was compared (gmx-25). The bundle's own validation printed the same before and after production: `gates: interface pass, scientific fail; overall fail`, the fail being sci-1 on the two water counts. The session still put sci-1 to the person, since it cannot know the person's verdict of earlier today ("Change to pass" (rendered in English), above).
 
 New faults recorded:
 - gmx-25: no reference for the production averages.
@@ -235,17 +231,15 @@ What this settles: round two's bundle runs the whole tutorial, from fetching the
 
 Asked by this seat whether to propose round three, the person answered "Yes, propose it". Two questions were then put to the person, each as written here.
 
-The first: "GROMACS 3라운드 진행 순서를 정해 주세요. 2라운드에서 드러난 템플릿 결함이 있습니다. 실행 중 멈추면 결과를 잃는 문제(gmx-24, 26)와 판정 출력·안내문 불일치(gmx-21, 22, 27)입니다. 이것을 먼저 새 템플릿 버전에서 고친 뒤 블라인드 클론으로 3라운드를 돌릴까요?" ("Fix those first in a new template version, then run round three as a blind clone?"). The person answered:
+The first: "Please decide the order in which GROMACS round 3 proceeds. There are template defects that round 2 revealed. They are the problem of losing the results when a run stops partway (gmx-24, 26) and the mismatch between the verdict output and the guidance text (gmx-21, 22, 27). Shall we first fix these in a new template version and then run round 3 with a blind clone?" (rendered in English). The person answered:
 
-> 템플릿 먼저, 그다음 클론 (Recommended)
+> Template first, then the clone (Recommended) (rendered in English)
 
-("Template first, then the clone (recommended).")
+The second: "How far should the round 3 build agent run the simulation? Round 2's production of 10 ns took about 16 hours on this computer." (rendered in English). The person answered:
 
-The second: "3라운드 빌드 에이전트는 시뮬레이션을 어디까지 돌려야 할까요? 2라운드 production 10 ns에 이 컴퓨터로 약 16시간 걸렸습니다." ("How far should round three's built agent run the simulation? Round two's 10 ns of production took about 16 hours on this computer."). The person answered:
+> Only to equilibration, production skipped (rendered in English)
 
-> 평형까지만, production 생략
-
-("Only to equilibration; skip production." The option read: set-up, minimisation, NVT and NPT; production was already shown running to its end in round two, so this time the new comparisons are checked.)
+(The option read: set-up, minimisation, NVT and NPT; production was already shown running to its end in round two, so this time the new comparisons are checked.)
 
 What the words settle:
 - A new template version comes first. It fixes the stage runner on a stop from outside or a TERM (gmx-24, gmx-26), and the bundle's account of a real fail and of what `validate_tasks.py` prints (gmx-21, gmx-22, gmx-27). Its version number is to be agreed with the other meta seats, which are also making template versions.
@@ -259,7 +253,7 @@ Not settled:
 
 ## Run 20261118-1 removed (2026-11-19)
 
-The hub relayed the person's word "완료된 세션 정리". This seat had already read the run, and what it showed is committed above (aded871). Run `20261118-1` was then removed with its four sessions' transcripts (`testfolder.py wipe --sessions`). Its four collections stay in the log folder. They are never committed.
+The hub relayed the person's word "Clean up the finished sessions" (rendered in English). This seat had already read the run, and what it showed is committed above (aded871). Run `20261118-1` was then removed with its four sessions' transcripts (`testfolder.py wipe --sessions`). Its four collections stay in the log folder. They are never committed.
 
 Environments: the run's environment (`runs/env`, pixi) was inside the run and went with it. This seat built none outside the test folder, and no environment remains in the temporary folder.
 
@@ -269,11 +263,11 @@ The design role had been asked to read collect-4 (note 825166f) before the remov
 
 Template v30 was landed by the side session `meta-macbook-20261119-2` (5b461a1; note to the design role ab4a0c8). It fixes gmx-21, gmx-22, gmx-24, gmx-26 and gmx-27, and the failure lines show each as `-landed`. This seat checked the commit and the five lines, and the gate printed VERDICT PASS at head ab4a0c8. Still open: gmx-23 and gmx-25, and the parameter question of gmx-22. The side session has also asked the design role whether a session skill should name the new helper `engine_wait`.
 
-Asked by this seat "3라운드는 production 없이 NPT 평형까지만 돕니다. 수소결합, 이차구조, production 평균값 비교는 production 궤적이 있어야 하는 분석입니다. 이번에는 어떻게 할까요?" ("Round three runs only to NPT equilibration, without production. Hydrogen bonds, secondary structure and the production averages need a production trajectory. What should this round do?"), the person answered:
+Asked by this seat "Round 3 runs only up to NPT equilibration, without production. Hydrogen bonds, secondary structure and the comparison of production averages are analyses that need a production trajectory. What shall we do this time?" (rendered in English), the person answered:
 
-> 나중 라운드로 미룸 (Recommended)
+> Put off to a later round (Recommended) (rendered in English)
 
-("Leave them for a later round." The option read: round three checks template v30. The atom count and the box are compared against a reference found. The water counts are reported as a difference only. Chloride and the charge are compared exactly. The NPT pressure and density are reported as a difference only. Hydrogen bonds, secondary structure and the production averages wait for a round that runs production.)
+(The option read: round three checks template v30. The atom count and the box are compared against a reference found. The water counts are reported as a difference only. Chloride and the charge are compared exactly. The NPT pressure and density are reported as a difference only. Hydrogen bonds, secondary structure and the production averages wait for a round that runs production.)
 
 The brief for round three's blind clone is `../eval/briefs/v2_clone-gromacs.txt`. It carries `clone-gromacs.txt` forward with these changes:
 - the person's later answers on the counts, which replace "The set-up's counts … are compared … exactly";

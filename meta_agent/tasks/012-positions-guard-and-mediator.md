@@ -1,6 +1,6 @@
 # 012 — Subagents that hold positions, the safety guard and the mediator
 
-**Status:** open, 2026-11-09. Opened by `design-macbook-20261109-1` on the person's words (`../../docs/ideas/20261109.md`: "서로 자신의 의견을 고집하는 와중에 타협 서브에이전트가 모두에게 적절한 범위를 찾아 제안하고 모두의 동의를 얻는", "안전쟁이도 추가", "목적을 잊지 않는 과학쟁이 필요", "지어진 에이전트 안에서 작동", "단순 협상은 건너뛰자", "협상 횟수는 최대 5회 그 이상이 되면 사람에게 보고"), recorded in plan.md 14-33. Nothing exists yet. Order: after `010` (subagent definitions in the template, B11) and `011` (`range_sheet`).
+**Status:** open, 2026-11-09. Opened by `design-macbook-20261109-1` on the person's words (`../../docs/ideas/20261109.md`: "while each insists on its own opinion, a compromise subagent finds a range suitable for all, proposes it and obtains everyone's agreement" (rendered in English), "Add a safety hand too" (rendered in English), "A science hand that does not forget the purpose is needed" (rendered in English), "Works inside the built agent" (rendered in English), "Let's skip simple negotiation" (rendered in English), "The number of negotiations is at most 5; if it goes beyond that, report to the person" (rendered in English)), recorded in plan.md 14-33. Nothing exists yet. Order: after `010` (subagent definitions in the template, B11) and `011` (`range_sheet`).
 
 **Seat:** bundle check B12, the `run_plan` contract's `negotiation` part (with `013`'s design part), the `policy` file of the envelope and their fixtures are the design seat's and land first. The template's subagent definitions, `src/negotiate.py` and the tests are a `meta-…` seat's.
 

@@ -1,6 +1,6 @@
 # 027 — A copy of this repository made for someone else
 
-**Status:** open. Opened by `design-macbook-20261117-3` on 2026-11-18 on the person's words (`../../docs/ideas/20261118.md`, "A copy made for someone else seats meta by default": "배포를 할 때에는 메타 seat으로 자동지정되게 하면 될듯?", "반영해둬"). Nobody holds it.
+**Status:** open. Opened by `design-macbook-20261117-3` on 2026-11-18 on the person's words (`../../docs/ideas/20261118.md`, "A copy made for someone else seats meta by default": "When distributing, I guess it could just be set automatically to the meta seat?" (rendered in English), "Incorporate it" (rendered in English)). Nobody holds it.
 
 **Seat:** the design role's. The tool that makes a copy, its tests and the rules it carries are in the design role's paths.
 

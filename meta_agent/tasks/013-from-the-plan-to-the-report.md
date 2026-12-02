@@ -1,6 +1,6 @@
 # 013 — From the plan card to the report: a built agent's run on a mock
 
-**Status:** open, 2026-11-09. Opened by `design-macbook-20261109-1` on the person's words (`../../docs/ideas/20261109.md`: "이걸로 만들어진 실험 진행 카드가 운영쟁이에게 넘어가서 온갖 스킬들을 사용해 범위내에서 실험을 수행하고 분석쟁이에게 데이터와 함께 넘어가서 데이터 분석 스킬들과 함께 실험을 분석함. 이후 보고서를 작성하고 사용자에게 보고.", "네 카드의 이름과 필드는 알아서 정해줘"), recorded in plan.md 14-34. Nothing exists yet. Order: after `012`.
+**Status:** open, 2026-11-09. Opened by `design-macbook-20261109-1` on the person's words (`../../docs/ideas/20261109.md`: "The experiment run card made with this goes over to the operations hand, which uses all sorts of skills to carry out the experiment within the range, and goes over, together with the data, to the analysis hand, which analyses the experiment with the data-analysis skills. Then it writes a report and reports to the user." (rendered in English), "Decide the names and fields of the four cards yourself" (rendered in English)), recorded in plan.md 14-34. Nothing exists yet. Order: after `012`.
 
 **Seat:** the four contracts, bundle check B13 and their fixtures are the design seat's and land first. The template's gate and runners, the subagent definitions' use of them and the mock run are a `meta-…` seat's.
 

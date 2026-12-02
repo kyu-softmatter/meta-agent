@@ -1,15 +1,15 @@
 # 035 — The bridge folded into the hub, and a hub that decides under the person's rule
 
-**Status:** open, 2026-12-01. Opened by `design-macbook-20261201-1` on the person's words of 2026-12-01 (`../../docs/ideas/20261201.md`, "The bridge folded into the hub, and a hub that decides"): "브릿지를 허브에이전트에 합치고 싶어, 내가 직접 결정하는것이 아니라 허브가 알아서 결정하게끔도 하고싶어" (I want to merge the bridge into the hub agent; I also want the hub to decide by itself, rather than me deciding directly), and the four answers recorded there.
+**Status:** open, 2026-12-01. Opened by `design-macbook-20261201-1` on the person's words of 2026-12-01 (`../../docs/ideas/20261201.md`, "The bridge folded into the hub, and a hub that decides"): "I want to merge the bridge into the hub agent; I also want to make the hub decide on its own, rather than me deciding directly" (rendered in English), and the four answers recorded there.
 
 **Seat:** the design part (plan.md 14-40 and 14-41 as revised, check 25 and B20 with their fixtures, the rule card, and the root `CLAUDE.md` line once the person has answered what is open below) is the design role's and lands first. The meta part, hub template v5 and its builder, is a `meta-…` seat's once `design_part` is `landed` in `index.json`.
 
 **Goal:** wherever two or more built agents work on one question, a hub is built with them, and the hub is the only thing that moves a card between them. The hub carries a hand-over between members by itself where a fixed rule the person set holds, records which rule in the envelope, and holds and asks where the rule does not hold. The person no longer runs a separate bridge step.
 
 **What the person settled (2026-12-01):**
-- the hub is the only carrier; `bridge.py` is the carrying code inside the hub, and a person-run carry between two built agents is no longer a step of a new build ("허브만 전달자 (Recommended)");
-- a hand-over crosses on the hub's decision under a fixed rule the person set, never on the hub model's judgement ("당신이 정한 고정 규칙 (Recommended)"). The rule as the button stated it: the receiving build declares the row in `envelope/handovers.json`, every unit converts through `contracts/units.json` (into an engine's own unit only through a scale the person confirmed), and the value is neither held nor E6;
-- a hand-over the rule does not pass is held, and the hub asks the person, quoting the card; it crosses on their word as now ("보류하고 당신에게 묻기 (Recommended)");
+- the hub is the only carrier; `bridge.py` is the carrying code inside the hub, and a person-run carry between two built agents is no longer a step of a new build ("The hub is the only carrier (Recommended)" (rendered in English));
+- a hand-over crosses on the hub's decision under a fixed rule the person set, never on the hub model's judgement ("A fixed rule you set (Recommended)" (rendered in English)). The rule as the button stated it: the receiving build declares the row in `envelope/handovers.json`, every unit converts through `contracts/units.json` (into an engine's own unit only through a scale the person confirmed), and the value is neither held nor E6;
+- a hand-over the rule does not pass is held, and the hub asks the person, quoting the card; it crosses on their word as now ("Hold and ask you (Recommended)" (rendered in English));
 - the hub is also to agree to its own list of assignments, to choose its members' model, effort and permission mode, and to release what is held (all four chosen).
 
 **Open, the person's; until answered, the current rule holds (MP10):**
