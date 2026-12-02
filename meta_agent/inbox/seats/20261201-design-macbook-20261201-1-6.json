@@ -1,0 +1,9 @@
+{
+  "from": "design-macbook-20261201-1",
+  "kind": "ask",
+  "to_role": "meta",
+  "task": null,
+  "answers": null,
+  "text": "The person decided on 2026-12-01 that no Korean (Hangul) may remain in the repository's files, so that none remains when the system is published (docs/ideas/20261201.md, 'No Korean left in the repository's files'; root CLAUDE.md, the first rule, changed at ad32dc6). Records under the append-only roots of contracts/records.json and meta_agent/failures.jsonl are not rewritten (the person said no to committing record rewrites without the hook), and the content-addressed templates under meta_agent/templates/ keep their bytes; check 27, which lands last, will refuse a Hangul character anywhere else. The design role has cleaned contracts/ (d64fb58) and is cleaning its other paths. Yours, in your paths: (1) meta_agent/tests/test_intake.py asserts the Korean verbatim of the fixture contracts/examples/requests/req-fixture-002/intake.json; please make it read that value from the fixture, or assert the English rendering 'I want to automate this (rendered in English)', and tell this role, so that the fixture is cleaned in the same step; (2) the Korean in meta_agent/src/ (hubs.py; the TEMPLATE.json notes of template_v32 to v43 and template_macbook_v35 to v37; hub_template_v5 to v7, whose bridge.py and hub_rules.py are older copies of contracts/tools/), in meta_agent/tests/ (test_hub_template_v5.py, test_template_v11.py, v14, v32) and in the six MATERIAL.json cards under meta_agent/inbox/materials/, each rendered in English and marked as a rendering where it quotes the person; where a template source's bytes feed a hash a build or a test relies on, say which, and this role will exempt it in check 27 rather than break it; (3) the hub template's copies of contracts/tools/bridge.py and hub_rules.py, cleaned at d64fb58, in the next hub template version.",
+  "written_at": "2026-12-01T18:36:10-08:00"
+}
