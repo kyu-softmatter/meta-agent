@@ -465,6 +465,18 @@
       "depends_on": [],
       "opened": "2026-12-01",
       "design_part": "open"
+    },
+    {
+      "id": "037",
+      "file": "037-the-kind-of-multiscale-work-asked-at-intake.md",
+      "status": "open",
+      "roles": [
+        "design",
+        "meta"
+      ],
+      "depends_on": [],
+      "opened": "2026-12-01",
+      "design_part": "open"
     }
   ]
 }
