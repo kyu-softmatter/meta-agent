@@ -3,9 +3,9 @@
 """contracts/tools/hub_rules.py -- what a hub decides by itself under the person's policy (meta_agent/tasks/035).
 
 The person, 2026-12-01 (docs/ideas/20261201.md): the hub is the only carrier between built agents
-("허브만 전달자 (Recommended)"); it carries a hand-over between two of its members by itself where a fixed rule the
-person set holds ("당신이 정한 고정 규칙 (Recommended)"), and holds it and asks the person where it does not
-("보류하고 당신에게 묻기 (Recommended)"); it goes ahead with its own list after telling the person, where its
+("The hub is the only carrier (Recommended)"); it carries a hand-over between two of its members by itself where a fixed rule the
+person set holds ("A fixed rule you set (Recommended)"), and holds it and asks the person where it does not
+("Hold it and ask you (Recommended)"); it goes ahead with its own list after telling the person, where its
 policy says tell_and_go ("Yes, as recommended").
 
 The rule, for every value of a hand-over: the receiving build's envelope/handovers.json takes its name on the
@@ -15,8 +15,12 @@ carry on the hub's trigger is to read the same ones. Standard library only.
 """
 import json
 import os
+import re
 
 RULE_CONDITIONS = ("declared", "registry_unit", "not_held", "not_e6")
+# a hub's policy and its later revisions, a later ceiling being the next one (tasks/035, the meta role's ask
+# 20261201-meta-macbook-20261201-1-2)
+POLICY_RE = re.compile(r"^(?:v([0-9]+)_)?hub_policy\.json$")
 
 
 def _load(path):
@@ -27,14 +31,31 @@ def _load(path):
         return None
 
 
+def policy_revisions(hub):
+    """[(revision, path)] of a hub's hub_policy.json and its later revisions v<N>_hub_policy.json, in order."""
+    out = []
+    for name in os.listdir(hub) if os.path.isdir(hub) else []:
+        m = POLICY_RE.match(name)
+        if m:
+            out.append((int(m.group(1)) if m.group(1) else 1, os.path.join(hub, name)))
+    return sorted(out)
+
+
+def latest_policy(hub):
+    """The path of a hub's latest policy revision, or None."""
+    revs = policy_revisions(hub)
+    return revs[-1][1] if revs else None
+
+
 def agreement_stands(hub, agreed):
     """The person's words agreeing to a question's list, or the hub's going ahead where its policy's list is
     tell_and_go and it told the person."""
     if not isinstance(agreed, dict):
         return False
     if agreed.get("by") == "hub":
-        policy = _load(os.path.join(hub, "hub_policy.json"))
-        return agreed.get("policy") == "hub_policy.json" and isinstance(policy, dict) \
+        latest = latest_policy(hub)
+        policy = _load(latest) if latest else None
+        return bool(POLICY_RE.match(str(agreed.get("policy") or ""))) and isinstance(policy, dict) \
             and policy.get("card") == "hub_policy" and policy.get("list") == "tell_and_go" and bool(agreed.get("told_at"))
     return bool(str(agreed.get("words") or "").strip())
 

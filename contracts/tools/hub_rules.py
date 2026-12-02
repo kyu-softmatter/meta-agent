@@ -3,9 +3,9 @@
 """contracts/tools/hub_rules.py -- what a hub decides by itself under the person's policy (meta_agent/tasks/035).
 
 The person, 2026-12-01 (docs/ideas/20261201.md): the hub is the only carrier between built agents
-("허브만 전달자 (Recommended)"); it carries a hand-over between two of its members by itself where a fixed rule the
-person set holds ("당신이 정한 고정 규칙 (Recommended)"), and holds it and asks the person where it does not
-("보류하고 당신에게 묻기 (Recommended)"); it goes ahead with its own list after telling the person, where its
+("The hub is the only carrier (Recommended)"); it carries a hand-over between two of its members by itself where a fixed rule the
+person set holds ("A fixed rule you set (Recommended)"), and holds it and asks the person where it does not
+("Hold it and ask you (Recommended)"); it goes ahead with its own list after telling the person, where its
 policy says tell_and_go ("Yes, as recommended").
 
 The rule, for every value of a hand-over: the receiving build's envelope/handovers.json takes its name on the

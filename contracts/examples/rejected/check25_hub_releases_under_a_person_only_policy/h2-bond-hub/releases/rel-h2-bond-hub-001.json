@@ -30,7 +30,7 @@
   "policy": {
     "path": "hub_policy.json",
     "id": "hp-h2-bond-hub-001",
-    "sha256": "sha256:7cac1a6f9c89fc7a2e9b3d226d54f9c87684b2e6443a36bf990c6092341f8529"
+    "sha256": "sha256:d2c4db0672ac83ed751f88b35fc14ed0305d4e9d85ed908f6409e864f0e41618"
   },
   "answered_by": {
     "path": "../hoomd-h2-bond/inbox/thr-h2-bond-hub-bond/r1_handover-h2-bond.json",

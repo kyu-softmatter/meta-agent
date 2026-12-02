@@ -3,9 +3,9 @@
 """contracts/tools/hub_rules.py -- what a hub decides by itself under the person's policy (meta_agent/tasks/035).
 
 The person, 2026-12-01 (docs/ideas/20261201.md): the hub is the only carrier between built agents
-("허브만 전달자 (Recommended)"); it carries a hand-over between two of its members by itself where a fixed rule the
-person set holds ("당신이 정한 고정 규칙 (Recommended)"), and holds it and asks the person where it does not
-("보류하고 당신에게 묻기 (Recommended)"); it goes ahead with its own list after telling the person, where its
+("The hub is the only carrier (Recommended)"); it carries a hand-over between two of its members by itself where a fixed rule the
+person set holds ("A fixed rule you set (Recommended)"), and holds it and asks the person where it does not
+("Hold it and ask you (Recommended)"); it goes ahead with its own list after telling the person, where its
 policy says tell_and_go ("Yes, as recommended").
 
 The rule, for every value of a hand-over: the receiving build's envelope/handovers.json takes its name on the
@@ -18,9 +18,9 @@ import os
 import re
 
 RULE_CONDITIONS = ("declared", "registry_unit", "not_held", "not_e6")
+# a hub's policy and its later revisions, a later ceiling being the next one (tasks/035, the meta role's ask
+# 20261201-meta-macbook-20261201-1-2)
 POLICY_RE = re.compile(r"^(?:v([0-9]+)_)?hub_policy\.json$")
-# what a held entry waits on that stays the person's whatever the policy (root CLAUDE.md, MP4; tasks/035)
-PERSONS_OWN = re.compile(r"safety|tolerance|threshold|permission", re.I)
 
 
 def _load(path):
@@ -45,27 +45,6 @@ def latest_policy(hub):
     """The path of a hub's latest policy revision, or None."""
     revs = policy_revisions(hub)
     return revs[-1][1] if revs else None
-
-
-def persons_own(entry):
-    """The word of a held entry (what, reason, needs) that keeps it the person's to release, or None."""
-    said = " ".join(str((entry or {}).get(k) or "") for k in ("what", "reason", "needs")) if isinstance(entry, dict) else ""
-    m = PERSONS_OWN.search(said)
-    return m.group(0) if m else None
-
-
-def strings_of(x):
-    """Every string in a card, at any depth."""
-    if isinstance(x, str):
-        yield x
-    elif isinstance(x, dict):
-        for v in x.values():
-            for t in strings_of(v):
-                yield t
-    elif isinstance(x, list):
-        for v in x:
-            for t in strings_of(v):
-                yield t
 
 
 def agreement_stands(hub, agreed):

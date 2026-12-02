@@ -15,12 +15,12 @@
   },
   "person_words": [
     {
-      "words": "브릿지를 허브에이전트에 합치고 싶어, 내가 직접 결정하는것이 아니라 허브가 알아서 결정하게끔도 하고싶어",
+      "words": "I want to merge the bridge into the hub agent; I also want the hub to decide by itself, rather than me deciding directly (rendered in English)",
       "said_at": "2026-12-01",
       "recorded_in": "docs/ideas/20261201.md, The bridge folded into the hub, and a hub that decides"
     },
     {
-      "words": "당신이 정한 고정 규칙 (Recommended)",
+      "words": "A fixed rule you set (Recommended)",
       "said_at": "2026-12-01",
       "recorded_in": "docs/ideas/20261201.md, The bridge folded into the hub, and a hub that decides"
     },

@@ -23,8 +23,8 @@ listed in the hub's members.json and in a question whose list of assignments the
 per question (Recommended)"), or a result from a member's outbox/ into its hub.
 
 The hub is the only carrier between built agents, and it carries a hand-over between two of its members by itself
-where the rule of its hub_policy.json holds (meta_agent/tasks/035; the person, 2026-12-01, "허브만 전달자
-(Recommended)", "당신이 정한 고정 규칙 (Recommended)", "보류하고 당신에게 묻기 (Recommended)"):
+where the rule of its hub_policy.json holds (meta_agent/tasks/035; the person, 2026-12-01, "The hub is the only carrier
+(Recommended)", "A fixed rule you set (Recommended)", "Hold it and ask you (Recommended)"):
 
   python contracts/tools/bridge.py carry --trigger hub --card MEMBER/outbox/HANDOVER.json --to MEMBER2 --released-by hub --ran-by hub --session ID --policy HUB/hub_policy.json
 

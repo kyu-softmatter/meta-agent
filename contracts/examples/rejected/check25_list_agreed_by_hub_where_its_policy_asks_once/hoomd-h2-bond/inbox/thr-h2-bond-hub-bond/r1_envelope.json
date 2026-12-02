@@ -35,7 +35,7 @@
   "rule": {
     "policy": "../h2-bond-hub/hub_policy.json",
     "id": "hp-h2-bond-hub-001",
-    "sha256": "sha256:d394f37bf5b2b43a62409e0b059d105371de5ad017a04cd0ad043f202efabb8f",
+    "sha256": "sha256:7ecfc6720de8bcf871143b0363803073290f304658a98888d5e146fefeb9fffe",
     "conditions": [
       "declared",
       "registry_unit",

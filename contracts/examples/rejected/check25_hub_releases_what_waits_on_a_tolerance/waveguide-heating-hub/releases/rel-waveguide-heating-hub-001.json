@@ -30,7 +30,7 @@
   "policy": {
     "path": "hub_policy.json",
     "id": "hp-waveguide-heating-hub-001",
-    "sha256": "sha256:652ea4cec3afb4f60c4775bb37df27114f95c5c5e346a8c5f241fd764bad67bc"
+    "sha256": "sha256:55b5e99ec50f2e2ad9e38f7a6792c550da0043d76b852a698d3eed6a20482bb8"
   },
   "answered_by": {
     "path": "../fenics-waveguide-heat/inbox/thr-absorbed-power/r1_handover-absorbed-power.json",

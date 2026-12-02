@@ -19,7 +19,7 @@
   },
   "machines_note": "A tag is given by the person before a computer's first seat. `git config meta-agent.machine <tag>` records it in a clone so that `python bootstrap.py seat <role>` can read it. A new computer's tag is added here by a seat that already exists, citing the person's words, before the new computer's first session seats itself: a self-registration may change nothing but its own entry. On a copy made for someone else, that someone is the person of the copy and gives its computer a tag: `python bootstrap.py machine <tag> \"<which computer>\" --write` adds it here and to the clone's git configuration, and the person commits it alone before the computer's first seat (the person, 2026-11-18); a commit by a committer who is not a seat is reported, not refused.",
   "default_role": "meta",
-  "default_role_note": "The role a session seats in when neither the person nor its task names one (the person, 2026-11-18, docs/ideas/20261118.md: \"배포를 할 때에는 메타 seat으로 자동지정되게 하면 될듯?\", \"반영해둬\"). Whoever uses a copy of this repository builds agents, which is the meta role's work, and a meta seat cannot change contracts/, the CLAUDE.md files or the session skills, so the rules and the gate stay as the copy received them; a change to them is asked of the design role by a note. `python bootstrap.py seat` with no role takes this one; a role the person or the task names holds over it. The design and harness roles are taken only when named.",
+  "default_role_note": "The role a session seats in when neither the person nor its task names one (the person, 2026-11-18, docs/ideas/20261118.md: \"when it is distributed, it could just default to the meta seat?\", \"put it in\" (rendered in English)). Whoever uses a copy of this repository builds agents, which is the meta role's work, and a meta seat cannot change contracts/, the CLAUDE.md files or the session skills, so the rules and the gate stay as the copy received them; a change to them is asked of the design role by a note. `python bootstrap.py seat` with no role takes this one; a role the person or the task names holds over it. The design and harness roles are taken only when named.",
   "roles": {
     "design": {
       "paths": [
@@ -123,7 +123,7 @@
         "meta_agent/.claude/"
       ],
       "note": "The one agent's working seat: onboarding, intake, requests, knowledge, cases, builds, and its own src/ and tests/. It writes nothing outside meta_agent/ and nothing into the two excluded paths, which are the design seat's.",
-      "seated": "2026-10-29, by the person: \"Do this task here: M1: onboarding skeleton and echo agent as the meta seat\"; 2026-11-04, the same session again for tasks/003, by the person: \"meta 시트로 진행\" (proceed as the meta seat); the same day for tasks/004: \"meta 시트로 004 진행\""
+      "seated": "2026-10-29, by the person: \"Do this task here: M1: onboarding skeleton and echo agent as the meta seat\"; 2026-11-04, the same session again for tasks/003, by the person: \"proceed as the meta seat\" (rendered in English); the same day for tasks/004: \"proceed with 004 as the meta seat\" (rendered in English)"
     },
     {
       "seat": "design-macbook-20261106-1",
@@ -156,7 +156,7 @@
       ],
       "excludes": [],
       "note": "The design seat on the MacBook Air: the same paths as design-office-20261029-1. It does not write cards, requests, profiles, knowledge, cases, harness records or builds.",
-      "seated": "2026-11-06, by the person: role \"디자인\" (design) and machine tag \"macbook\""
+      "seated": "2026-11-06, by the person: role \"design\" (rendered in English) and machine tag \"macbook\""
     },
     {
       "seat": "meta-macbook-20261109-1",
