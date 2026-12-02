@@ -25,7 +25,7 @@ from meta_agent.tests.test_hub_template_v1 import BUILDS, DFT, MD, PURPOSE, REPO
 from meta_agent.tests.test_hub_template_v5 import stands_in
 
 V7, V8 = "v7", "v8"
-HANGUL = re.compile("[ᄀ-ᇿ㄰-㆏가-힣]")
+HANGUL = re.compile("[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]")      # escapes, so that the file holds no Korean
 
 
 def body(path):
