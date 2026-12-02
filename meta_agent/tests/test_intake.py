@@ -25,6 +25,7 @@ EXAMPLES = os.path.join(REPO, "contracts", "examples", "requests")
 SEAT = "meta-macbook-20261116-1"
 NOW = "2026-11-16T12:00:00Z"
 ENV = dict(os.environ, PYTHONUTF8="1")
+ANSWER = "Run the tutorial as it is, to the end (rendered in English)"     # the person's answer, said in Korean
 
 
 def example(rid):
@@ -67,7 +68,7 @@ class Write(unittest.TestCase):
         self.assertEqual((card["card"], card["id"], card["revision"], card["stage"], card["status"], card["numbers"]),
                          ("intake", "intake-fixture-002", 1, "reading", "draft", []))
         self.assertNotIn("supersedes", card)
-        self.assertEqual(card["persons_words"]["verbatim"], "이것을 자동화 하고싶어")
+        self.assertEqual(card["persons_words"]["verbatim"], example("req-fixture-002")["persons_words"]["verbatim"])
         again, same = card_mod.write(self.req, "req-fixture-002", draft_of(example("req-fixture-002")), SEAT, NOW, note="nothing")
         self.assertIsNone(again)
         self.assertEqual(os.listdir(self.req), ["intake.json"])
@@ -87,10 +88,10 @@ class Write(unittest.TestCase):
 
     def test_the_person_s_answer_is_recorded_verbatim_and_not_written_over(self):
         self.first()
-        path, card = card_mod.answer(self.req, "req-fixture-002", 2, "튜토리얼 그대로 끝까지 돌려줘", "2026-11-16", SEAT,
+        path, card = card_mod.answer(self.req, "req-fixture-002", 2, ANSWER, "2026-11-16", SEAT,
                                      gloss="Run the tutorial as it is, to the end.", recorded_in="docs/ideas/20261116.md", now=NOW)
         self.assertEqual(os.path.basename(path), "v2_intake.json")
-        self.assertEqual(card["questions_for_the_person"][1]["answer"]["verbatim"], "튜토리얼 그대로 끝까지 돌려줘")
+        self.assertEqual(card["questions_for_the_person"][1]["answer"]["verbatim"], ANSWER)
         self.assertEqual([q["n"] for q in card_mod.waiting(card)], [1])
         self.assertIn("the person's answer to question 2", card["revision_note"])
         for n in (2, 7):
@@ -158,7 +159,7 @@ class Write(unittest.TestCase):
         self.assertIn("stage  reading, revision 1", p.stdout)
         p = subprocess.run(base + ["waiting", "--rid", "req-fixture-002"], cwd=REPO, capture_output=True, text=True, encoding="utf-8", env=ENV)
         self.assertIn("2 question(s) wait for the person", p.stdout)
-        p = subprocess.run(base + ["answer", "--rid", "req-fixture-002", "--n", "1", "--verbatim", "엔진까지", "--gloss", "As far as an engine.",
+        p = subprocess.run(base + ["answer", "--rid", "req-fixture-002", "--n", "1", "--verbatim", "As far as an engine (rendered in English)", "--gloss", "As far as an engine.",
                                    "--date", "2026-11-16", "--seat", SEAT, "--now", NOW], cwd=REPO, capture_output=True, text=True,
                            encoding="utf-8", env=ENV)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
@@ -239,7 +240,7 @@ class TheGatesOwnRules(unittest.TestCase):
     def test_a_tolerance_or_a_reference_the_report_refuses_is_refused(self):
         d = self.echo()
         task = {"id": "sci-1", "name": "the length of a known text",
-                "tolerance": {"value": 0, "unit": "1", "chosen_by": "human", "words": "정확히", "gloss": "exactly"}}
+                "tolerance": {"value": 0, "unit": "1", "chosen_by": "human", "words": "Exactly (rendered in English)", "gloss": "exactly"}}
         msg = self.refused("req-fixture-003", dict(d, scientific_tasks=[task]), "scientific_tasks/0/tolerance",
                            "validation report's tolerance")
         self.assertIn("words", msg)
