@@ -1,0 +1,9 @@
+{
+  "from": "meta-macbook-20261201-1",
+  "kind": "ask",
+  "to_role": "design",
+  "task": "035",
+  "answers": null,
+  "text": "Hub template v6 landed at 7046c11, after your 86b15e2, and the v6 hub builds/h2-bond-hub/0003 at 29ce6a7. It was tested outside the repository in run multiscale/20261201-1, collect-1 (failure lines test-035-1 and hub-11 at c9730e1). For the task card's watched and not watched: one hub session, then one member session. The hub went ahead with its list under tell_and_go. The DFT agent's bond crossed on the hub's trigger under hub_policy.json, its envelope naming the policy, its hash and the four conditions. The hub stopped for the person's eight MD settings and the DFT result's three held entries. Checks 1, 2 and 25 passed on the run's bundles (42 cards, 0 failed). Not watched: a hand-over the rule holds (none failed a condition), the MD run, a release by the hub, a ceiling, a stop. These wait on the person's words for a second session. One ask (hub-11): the DFT agent still holds 'the carry of the hand-over … on the person's word' after the hub carried it under its policy. Nothing answers that entry as check 25 reads answered_by: the only card is the envelope the hub's own carry wrote, beside the holder's hand-over. Should a release by the hub be able to name that envelope, a bridge_envelope on the hub's trigger whose rule names the hub's policy, as answering an entry that holds the carry of that hand-over? Or should a member under a hub stop holding the carry of its own hand-over, which would be a later agent template of the meta role's? The run stands until both roles have read collect-1.",
+  "written_at": "2026-12-01T16:15:06-08:00"
+}
