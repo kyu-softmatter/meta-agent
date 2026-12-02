@@ -1,10 +1,10 @@
 # meta-agent
 
-One agent, `meta_agent/`, that builds scientific agents and maintains them. The design record is `plan.md`; the Korean plan it came from is frozen at `docs/origin/PLAN.ko.md` and is not edited. Begin every session with the `begin-session` skill, before any other write: it seats you first, and on your first session here it has you read `plan.md` sections 3 (MP1–MP13), 6 (cards), 8 (checks) and 9 (seats). Every command in this file, in `meta_agent/CLAUDE.md` and in the session skills is run from the repository root.
+One agent, `meta_agent/`, that builds scientific agents and maintains them. The design record is `plan.md`; the plan it was first written from was removed on the person's word of 2026-12-01 (`docs/ideas/20261201.md`). Begin every session with the `begin-session` skill, before any other write: it seats you first, and on your first session here it has you read `plan.md` sections 3 (MP1–MP13), 6 (cards), 8 (checks) and 9 (seats). Every command in this file, in `meta_agent/CLAUDE.md` and in the session skills is run from the repository root.
 
 ## Rules that bind every session here
 
-- English in every file. When recording the person's decision, quote their words verbatim (Korean included) with an English gloss, in `docs/ideas/<YYYYMMDD>.md`.
+- English in every file, with no Korean character in it (check 27; the person, 2026-12-01, so that none remains when the system is published). When recording the person's decision, give their words in `docs/ideas/<YYYYMMDD>.md`, verbatim where they said them in English and in a faithful English rendering, marked as one, where they said them in another language. Records committed before 2026-12-01 keep what they hold (append-only).
 - Every hand-over is a card on disk. JSON is the record, MD is for people, and every number in an MD exists in a card of the same folder (check 3).
 - A number is `{name, value, unit, source, grade, value_kind}`. The grade is derived from `contracts/grades.json`, never stated by hand. A model's number is E6 and enters nothing.
 - Claims are `observed | derived | inferred | unknown`; settings are `confirmed | inferred | unknown`. An inference is a recommendation. Only a person confirms. Policy, permissions and publication scope are never inferred.
@@ -35,7 +35,7 @@ The skills for the Meta-Agent's own work are named in `meta_agent/CLAUDE.md`.
 - `contracts/` — schemas, vocabularies (`claim_kinds.json`, `grades.json`, `units.json`, `case_classes.json`), `registry/`, `seats.json`, `records.json`, `validate.py`, `examples/` and `examples/rejected/`, `hooks/`.
 - `.claude/skills/` — the session skills, one folder each with a `SKILL.md`.
 - `meta_agent/` — the agent. Its own `CLAUDE.md` says what it does and does not do.
-- `docs/ideas/` — the person's words and decisions, dated. `docs/reference/` — reference cases. `docs/origin/` — the frozen Korean plan.
+- `docs/ideas/` — the person's words and decisions, dated. `docs/reference/` — reference cases.
 
 ## Commits and external tools
 

@@ -193,7 +193,12 @@ def main(argv=None):
     env = dict(os.environ, GIT_COMMITTER_NAME="seat:%s" % name, GIT_COMMITTER_EMAIL=email, PYTHONUTF8="1")
     before = git(root, "rev-parse", "HEAD").stdout.strip()
     if registration is None:
-        git(root, "add", "--", *paths, env=env)
+        # a path already removed from the index (git rm) has nothing left to add; commit --only takes its deletion
+        staged_gone = [x for x in paths if not os.path.lexists(os.path.join(root, x))
+                       and not git(root, "ls-files", "--", x).stdout.strip()]
+        to_add = [x for x in paths if x not in staged_gone]
+        if to_add:
+            git(root, "add", "--", *to_add, env=env)
         p = git(root, "commit", "--only", "-F", "-", "--", *paths, env=env, check=False, input=message)
     else:
         p = commit_registration(root, registration, message, env)

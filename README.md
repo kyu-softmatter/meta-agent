@@ -1,6 +1,6 @@
 # meta-agent
 
-An agent that builds scientific agents for a lab's instruments and simulation engines, so that a person controls the lab's system in natural language (the person, 2026-11-17: "우리 에이전트 생성의 목적은 자연어로 시스템을 제어하는것!", "the purpose of creating our agents is to control the system in natural language"; [`docs/ideas/20261117.md`](docs/ideas/20261117.md)). It automates the work around building and running them: **working out how a lab's materials and data are laid out, searching the related literature, keeping the workflow, convening the meeting in which a plan is settled, and building the skills an agent works with.** Everything it hands over is a card on disk, and a deterministic validator judges every card. A person decides (safety values, thresholds, what is released, what is handed over); the agent builds and proposes, and it never operates an instrument.
+An agent that builds scientific agents for a lab's instruments and simulation engines, so that a person controls the lab's system in natural language (the person, 2026-11-17, in an English rendering: "the purpose of creating our agents is to control the system in natural language!"; [`docs/ideas/20261117.md`](docs/ideas/20261117.md)). It automates the work around building and running them: **working out how a lab's materials and data are laid out, searching the related literature, keeping the workflow, convening the meeting in which a plan is settled, and building the skills an agent works with.** Everything it hands over is a card on disk, and a deterministic validator judges every card. A person decides (safety values, thresholds, what is released, what is handed over); the agent builds and proposes, and it never operates an instrument.
 
 ## What it automates
 
@@ -17,7 +17,6 @@ An agent that builds scientific agents for a lab's instruments and simulation en
 ## Read first
 
 - [`plan.md`](plan.md) — the design record (English). Sections 3 (principles), 5 (specifications), 6 (cards), 8 (checks), 12 (milestones), 14 (open questions).
-- [`docs/origin/PLAN.ko.md`](docs/origin/PLAN.ko.md) — the Korean plan v0.3.2 the record was written from, frozen on 2026-10-29.
 - [`CLAUDE.md`](CLAUDE.md) — the rules that bind a session in this repository.
 - [`meta_agent/CLAUDE.md`](meta_agent/CLAUDE.md) — what the agent does and does not do.
 

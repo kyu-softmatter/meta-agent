@@ -3,7 +3,7 @@
 Version 0.3.2 (English record), 2026-10-29. Status: **approved by the person on 2026-10-29; M0 in progress.**
 Subtitle: Meta-Agents for Scientific Agent Development and Self-Improvement.
 
-This file is the design record from M0 on. The Korean plan it was written from, `docs/origin/PLAN.ko.md`, is frozen at v0.3.2 and is not edited (open question 2, settled by the person's approval of the plan that recommended it). Where a detail here is more specific than the origin, it is because M0 had to decide it; each such place says so.
+This file is the design record from M0 on. The plan it was first written from (v0.3.2, frozen on 2026-10-29) was removed on the person's word of 2026-12-01 (`docs/ideas/20261201.md`) and is not part of the repository (open question 2, settled by the person's approval of the plan that recommended it). Where a detail here is more specific than the origin, it is because M0 had to decide it; each such place says so.
 
 ---
 
@@ -694,7 +694,7 @@ meta-agent/
                               spec/, build/, gui/, validate/, cases/, harness/   (one-way dependencies, no sibling imports)
     tests/
 
-  docs/ideas/<YYYYMMDD>.md · docs/origin/PLAN.ko.md · docs/reference/<name>.md
+  docs/ideas/<YYYYMMDD>.md · docs/reference/<name>.md
 ```
 
 ---
@@ -841,7 +841,7 @@ Instrument operation; running simulations (mock and sandbox validation excepted)
 ## 14. Open questions (the person's decisions)
 
 1. **Repository location and git init.** Settled 2026-10-29: `D:\codes\github\meta-agent`, GitHub `kyu-softmatter/meta-agent`, private, MIT. **Public since 2026-11-09** on the person's word ("Yes, make public", `docs/ideas/20261109.md`); MIT stands.
-2. **Language of the record.** Settled with the approval: English `plan.md` is the record; the Korean plan is frozen at `docs/origin/PLAN.ko.md`.
+2. **Language of the record.** Settled with the approval: English `plan.md` is the record; the plan it was written from was removed on 2026-12-01.
 3. **The relation of `contracts/`.** Recommendation: copy SMA's `common.schema.json` and `units.json` pinned to a commit hash and record the provenance. When connected, which side is the record? (M0 wrote its own `common.schema.json` and `units.json` in SMA's shape rather than copying, because SMA's carry microscope-specific vocabulary; the question of the record when connected stays open.)
 4. **First real agent.** ~~Recommendation C RheoTool → B rheometer.~~ **Decided 2026-10-29: the first testbed is the lab's rheometer (B) and a rheology simulation engine (C) as a pair; done = their cross-validation.** The order inside the pair stays a recommendation (§10). Remaining: §14-20, 21. **2026-11-11** (the person, `docs/ideas/20261111.md`): the pair is a testbed, not a design target; nothing is developed now for it (§10, §14-37).
 5. **Runtime.** Do built agents run as Claude Code sessions, or also as SDK processes? Recommendation: emit skills in a **portable layout** (`skills/<name>/SKILL.md` + plugin manifest) like REA, and vary only the per-runtime installation. The tools would then reach both runtimes the same way, through one MCP server per bundle (§14-24).
@@ -905,7 +905,7 @@ Instrument operation; running simulations (mock and sandbox validation excepted)
 | # | Item | Status |
 |---|---|---|
 | 1 | repository location, `git init`, `.gitattributes` (LF), `.gitignore`, `LICENSE` | done 2026-10-29 |
-| 2 | `plan.md` (English record); the Korean plan to `docs/origin/` | this file |
+| 2 | `plan.md` (English record) | this file |
 | 3 | `contracts/seats.json` with `design-…` and `meta-…`; the person assigns the two sessions | M0 |
 | 4 | all of `contracts/schemas/` (§7), `units.json`, `case_classes.json`, `claim_kinds.json`, `tool_contract` and `error_contract` schemas, `registry/{methods,engines,instruments}.json` seeded without `verified` ("to verify") | M0 |
 | 5 | `contracts/validate.py`: checks 1·2·3·6·7·11·15·16·17 + `--expect-fail` + verdict line | M0 |

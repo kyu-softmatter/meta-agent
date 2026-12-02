@@ -124,6 +124,12 @@ class SeatCommit(TempRepo):
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertEqual(self.head()[1], ["README.md"])
 
+    def test_a_deletion_staged_by_git_rm_is_committed_too(self):
+        subprocess.run(["git", "rm", "-q", "README.md"], cwd=self.dir, check=True)
+        p = self.tool(DESIGN, "README.md")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(self.head()[1], ["README.md"])
+
     def test_a_folder_spelled_another_way_is_still_the_repository(self):
         # git prints the long form of a folder that the temporary folder names in its 8.3 short form
         # (C:\Users\KYUHWA~1, office-4); on macOS and Linux a link to the folder is the other spelling
