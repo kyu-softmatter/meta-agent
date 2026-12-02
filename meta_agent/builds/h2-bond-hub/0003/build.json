@@ -1,0 +1,35 @@
+{
+  "card": "build",
+  "schema_version": "0.1",
+  "id": "build-h2-bond-hub-0003",
+  "revision": 1,
+  "author": "meta-macbook-20261201-1",
+  "created_at": "2026-12-02T00:08:39Z",
+  "numbers": [],
+  "assumptions": [],
+  "kb_refs": [],
+  "kb_gaps": [],
+  "case_refs": [],
+  "case_gaps": [],
+  "degraded": [],
+  "status": "draft",
+  "spec_ref": "members-h2-bond-hub",
+  "lab_profile_ref": "lab-kyu-softmatter",
+  "template_version": "hub@83e21667d613",
+  "diff_from_template": "diff_from_template.txt",
+  "bundle_path": "meta_agent/builds/h2-bond-hub/0003/bundle",
+  "bundle_sha256": "sha256:548fd683f3fb2665a3903144cbfba381c647c4f5c755d67526edf0469ae971eb",
+  "held": [],
+  "gate_verdict": {
+    "interface": "pass",
+    "scientific": "not_run",
+    "validation_report_ref": null
+  },
+  "lineage": {
+    "parent_build": "build-h2-bond-hub-0002",
+    "candidate_of": 1,
+    "k": 1
+  },
+  "landed_at": null,
+  "note": "a hub over qe-h2-bond/0004, hoomd-h2-bond/0004 (template hub@83e21667d613); its specification is members.json, the card members-h2-bond-hub, and its gate is src/hub.py members in a folder laid out as members.json says, which found every member there, holding its build and able to answer an assignment: pass; the hub computes nothing, so its scientific gate is not_run; the bridge copied as src/bridge.py is sha256:dba9f79842ab2a9e4bb93ca999688fe9b345029e50441fbef3c69312e5978c7e, the bytes of contracts/tools/bridge.py; hand-over (landed_at) is the person's; hub_policy.json, the card hp-h2-bond-hub-001, is written from the person's words of 2026-12-01, its list tell_and_go, its release answered_by_card and its ceiling mode not written; units.json is contracts/units.json as it was at the build, sha256:45b8db999a1a6c777b763c9d19a205885da07761e47310683658fa14f5064beb, the registry src/hub_rules.py converts through for a member that carries none of its own"
+}

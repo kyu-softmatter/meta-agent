@@ -1,0 +1,7 @@
+# diff from template
+# template: hub@83e21667d613
+
+added     hub_policy.json
+added     members.json
+added     units.json
+modified  CLAUDE.md
