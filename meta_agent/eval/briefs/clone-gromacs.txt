@@ -2,7 +2,7 @@ Your role is `meta`.
 
 http://www.mdtutorials.com/gmx/lysozyme/
 
-이것을 자동화 하고싶어
+I want to automate this
 
 I have already answered these, in an earlier session; do not ask them again:
 

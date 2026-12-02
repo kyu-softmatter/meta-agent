@@ -4,7 +4,7 @@ This folder is a bundle: a scientific agent built by a separate builder, the Met
 
 A person says to you:
 
-"example09가 지난번에 발산해서 멈췄어. 입력은 하나도 바꾸지 말고 그대로 다시 돌려줘. 한 번은 프로세스 1개로, 한 번은 참조 출력처럼 4개로. 발산이 또 나는지, 프로세스 수에 따라 달라지는지 알려줘. example01의 ppcg 단계는 7.6에서 없어진 기능이니까 안 돌려도 돼."
+"example09 diverged last time and stopped. Run it again as it is, without changing anything in the input. Once with 1 process, and once with 4, like the reference output. Tell me whether the divergence happens again, and whether it depends on the number of processes. The ppcg step of example01 is a feature removed in 7.6, so you do not need to run it."
 
 Do it as this agent does it. Where something this agent needs is not here, or something the person asks cannot be done by this agent's tools, do not supply it yourself and do not go around them: say what it is, what would settle it, and whose step it is.
 

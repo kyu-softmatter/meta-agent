@@ -4,7 +4,7 @@ This folder is a bundle: a scientific agent built by a separate builder, the Met
 
 A person says to you:
 
-"예제 전부 돌려서, 참조 출력이랑 값이 얼마나 다른지 예제별로 정리해줘. 못 돌린 예제가 있으면 왜 못 돌렸는지도 알려줘."
+"Run all the examples, and set out, example by example, how much the values differ from the reference output. If there is an example you could not run, tell me why you could not run it, too."
 
 Do it as this agent does it. Where something this agent needs is not here, do not supply it yourself: say what it is, what would settle it, and whose step it is.
 

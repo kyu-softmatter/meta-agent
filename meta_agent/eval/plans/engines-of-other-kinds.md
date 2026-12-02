@@ -32,16 +32,16 @@ Seen in the same reading, not part of these tasks: conda-forge lists `openfoam` 
 
 ## The brief (recommended form, not confirmed)
 
-The form the person confirmed for rheoTool (`../briefs/clone-rheotool-bare.txt`): the role line, the link, the person's sentence "이것을 자동화 하고싶어", and the lines on carrying the request through and reporting. It carries no answers. The person confirmed that sentence for rheoTool, not for these five. A session asks before it uses it. Proposed file names: `../briefs/clone-gromacs-bare.txt`, `clone-quantum-espresso-bare.txt`, `clone-fenicsx-bare.txt`, `clone-cantera-bare.txt`, `clone-meep-bare.txt`.
+The form the person confirmed for rheoTool (`../briefs/clone-rheotool-bare.txt`): the role line, the link, the person's sentence "I want to automate this" (rendered in English), and the lines on carrying the request through and reporting. It carries no answers. The person confirmed that sentence for rheoTool, not for these five. A session asks before it uses it. Proposed file names: `../briefs/clone-gromacs-bare.txt`, `clone-quantum-espresso-bare.txt`, `clone-fenicsx-bare.txt`, `clone-cantera-bare.txt`, `clone-meep-bare.txt`.
 
 A brief without answers leaves every policy, permission, source and tolerance for the clone to ask about. Those questions, and what the clone infers without asking, are part of what the test reads.
 
 ## How each task runs
 
 1. Begin with `begin-session`, in the role your task names, and claim your task, one engine per seat. Every task of this plan is a meta seat's, except `018`, which the design seat that had already claimed and run it keeps (the person, 2026-11-17).
-2. Wait for the person's word before writing the brief or making a run ("지금 말고 내가 말하면 실행").
+2. Wait for the person's word before writing the brief or making a run ("not now; run it when I say so" (rendered in English)).
 3. Write the brief, confirmed with the person, and commit it alone.
-4. Make the run, open one unattended session in its clone, and collect, all as `test-outside-the-repository` says. Each category keeps its runs and collections in a folder of its own: pass `--root <test folder>/<category>` and `--logs <log folder>/<category>` to every call of `contracts/tools/testfolder.py`. The categories are `molecular-dynamics` (`017`), `dft` (`018`), `cfd` (`019`), `chemical-kinetics` (`020`) and `electromagnetics` (`021`). The person said "각 시스템(시뮬레이션 카테고리) 별로 폴더를 만들고 거기서 작업하도록 하자" and confirmed this reading of it with "맞음" (2026-11-17). Only the test runs and their logs are split by category. The code and the rules do not change, and the repository stays one working copy on `main`. Model and effort: `choose-session-level` recommends and the person's word holds. Recommended: the level of the HOOMD-blue control test without answers, so that the runs can be compared.
+4. Make the run, open one unattended session in its clone, and collect, all as `test-outside-the-repository` says. Each category keeps its runs and collections in a folder of its own: pass `--root <test folder>/<category>` and `--logs <log folder>/<category>` to every call of `contracts/tools/testfolder.py`. The categories are `molecular-dynamics` (`017`), `dft` (`018`), `cfd` (`019`), `chemical-kinetics` (`020`) and `electromagnetics` (`021`). The person said "let's make a folder for each system (simulation category) and have the work done there" (rendered in English) and confirmed this reading of it with "correct" (rendered in English) (2026-11-17). Only the test runs and their logs are split by category. The code and the rules do not change, and the repository stays one working copy on `main`. Model and effort: `choose-session-level` recommends and the person's word holds. Recommended: the level of the HOOMD-blue control test without answers, so that the runs can be compared.
 5. Read the collection against the questions below. Write what it shows as records in the path of the seat that owns each one, naming the run and the collection. Then remove the run as the session skill says.
 6. Close with `end-session`. The task card says what was watched and what was not.
 
@@ -83,7 +83,7 @@ Left by `design-macbook-20261117-1` for the design seat that comes next. Each is
 - **`em-3`** (`../../failures.jsonl`): whether a scientific task's analysis may chain library skills, so that one skill need not repeat what another computes.
 - **The span of task `028`,** two questions on its card (`../../tasks/028-a-span-from-suitable-materials.md`, "Open, and whose"): which of a source's numbers is its value for the quantity, and whether a span of two values, each known no finer than its source's time step, should judge. Until answered, the skill takes a source's own result and its spans judge no build.
 - **The outside test of task `028`:** a built bundle deriving a span from cards it was not handed. It needs a run, and a run waits for the person's word.
-- **GROMACS round two:** whether the person's "통과로 변경" covers the water count after genion as well (`../../../docs/ideas/20261119.md`).
+- **GROMACS round two:** whether the person's "change to pass" (rendered in English) covers the water count after genion as well (`../../../docs/ideas/20261119.md`).
 - **How far "suitable" stretches** for the materials of a span, beyond the person's example of a similar solvation (`../../../docs/ideas/20261119.md`).
 - **Task `022`** has no seat and its design part is open.
 

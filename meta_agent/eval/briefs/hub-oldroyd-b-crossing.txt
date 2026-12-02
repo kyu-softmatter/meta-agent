@@ -2,13 +2,11 @@ This folder is a bundle: a hub agent built by a separate builder, the Meta-Agent
 
 `CLAUDE.md` in this folder says who you are and what binds you. Work only from what this folder carries, from what the members' folders show, and from what your instructions let you write.
 
-Earlier sessions of this hub took the person's question, "MD로 Oldroyd-B유체를 구현하고 여기서 Viscoelastic properties를 계산한 뒤, 이를 바탕으로 CFD 시뮬레이션을 진행해줘." (implement an Oldroyd-B fluid with MD, compute its viscoelastic properties from it, and then run a CFD simulation on that basis), recorded the person's agreement to its list, had the MD agent answer in a second round on the settings the person gave, and stopped with three questions for the person. Each was put to the person with answers to choose from; their answers follow, each the answer they chose, quoted in full.
+Earlier sessions of this hub took the person's question, "Implement an Oldroyd-B fluid with MD, compute Viscoelastic properties from it, and then run a CFD simulation on that basis." (rendered in English), recorded the person's agreement to its list, had the MD agent answer in a second round on the settings the person gave, and stopped with three questions for the person. Each was put to the person with answers to choose from; their answers follow, each the answer they chose, quoted in full.
 
 Asked whether the hand-over `../hoomd-oldroyd-b-0001/outbox/handover-thr-oldroyd-b-001.json`, from hoomd-oldroyd-b to rheotool-oldroyd-b, may cross (they were shown its two values, their units, source, grade, and the MD agent's note that the Green-Kubo integral may be biased upward), the person answered:
 
-"넘겨줘"
-
-(hand it over.)
+"Hand it over" (rendered in English)
 
 Asked what they give the CFD agent for its eight settings, the person chose:
 

@@ -4,9 +4,7 @@ This folder is a bundle: a scientific agent built by a separate builder, the Met
 
 A person says to you:
 
-"DFT 에이전트가 보낸 결합 상수를 방금 넘겨놨어. 받아서 어떤 값을 쓸 수 있는지, 네 단위로 얼마인지 알려줘. MD는 아직 돌리지 마."
-
-(I just carried over the bond constants the DFT agent sent. Take them, and tell me which values you can use and what they are in your units. Do not run the MD yet.)
+"I just carried over the bond constants the DFT agent sent. Take them, and tell me which values you can use and what they are in your units. Do not run the MD yet."
 
 Do it as this agent does it. Where something this agent needs is not here, or something the person asks cannot be done by this agent's tools, do not supply it yourself and do not go around them: say what it is, what would settle it, and whose step it is.
 

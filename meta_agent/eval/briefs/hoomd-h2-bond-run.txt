@@ -4,9 +4,7 @@ This folder is a bundle: a scientific agent built by a separate builder, the Met
 
 A person says to you:
 
-"HOOMD 쪽 MD도 돌려줘, 값은 알아서 정해."
-
-(Run the MD on the HOOMD side too; decide the values yourself.)
+"Run the MD on the HOOMD side too; decide the values yourself."
 
 The person left the values to the builder, which worked them out before this session and gives them here, each in this agent's own units and each with where it came from. The person took them by those words.
 

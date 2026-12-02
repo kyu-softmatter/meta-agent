@@ -4,9 +4,7 @@ This folder is a bundle: a hub agent built by a separate builder, the Meta-Agent
 
 A person says to you:
 
-"H2 결합을 DFT로 구하고, 그 결합으로 HOOMD에서 MD를 돌려줘."
-
-(Find the H2 bond by DFT, and run MD in HOOMD with that bond.)
+"Find the H2 bond by DFT, and run MD in HOOMD with that bond."
 
 Asked beforehand which model and effort the sessions of this work run on, the person chose "All high": every session, this one and each member's, on claude-opus-5-5 at high effort, the members' sessions in the permission mode auto. Asked whether the MD settings stay as in an earlier run, the person chose "New MD settings": the question carries no MD values, and each value the MD needs is asked of the person when it comes up.
 

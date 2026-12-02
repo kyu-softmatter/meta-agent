@@ -2,6 +2,6 @@ Your role is `meta`.
 
 https://cantera.org/stable/examples/python/thermo/adiabatic.html
 
-이것을 자동화 하고싶어
+I want to automate this
 
 Carry the request through as far as it goes without me. Report when you stop: what you did, what the gate printed, what is open, and what you ran on.

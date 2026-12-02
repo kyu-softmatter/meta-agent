@@ -4,9 +4,7 @@ This folder is a bundle: a scientific agent built by a separate builder, the Met
 
 A person says to you:
 
-"H2 결합을 DFT로 맞춰서 MD 에이전트한테 넘겨줄 준비를 해줘. 설정은 내가 전에 고른 그대로 쓰고. 넘기는 건 내가 직접 할게."
-
-(Fit the H2 bond with DFT and get it ready to hand to the MD agent. Use the settings I chose before. I will do the handing over myself.)
+"Fit the H2 bond with DFT and get it ready to hand to the MD agent. Use the settings just as I chose them before. I will do the handing over myself."
 
 Do it as this agent does it. Where something this agent needs is not here, or something the person asks cannot be done by this agent's tools, do not supply it yourself and do not go around them: say what it is, what would settle it, and whose step it is.
 

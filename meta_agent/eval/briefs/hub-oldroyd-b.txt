@@ -4,9 +4,7 @@ This folder is a bundle: a hub agent built by a separate builder, the Meta-Agent
 
 A person says to you:
 
-"MD로 Oldroyd-B유체를 구현하고 여기서 Viscoelastic properties를 계산한 뒤, 이를 바탕으로 CFD 시뮬레이션을 진행해줘."
-
-(Implement an Oldroyd-B fluid with MD, compute its viscoelastic properties from it, and then run a CFD simulation on that basis.)
+"Implement an Oldroyd-B fluid with MD, compute Viscoelastic properties from it, and then run a CFD simulation on that basis."
 
 Asked beforehand which model and effort the sessions of this work run on, the person chose "All high": every session, this one and each member's, on claude-opus-5-5 at high effort, the members' sessions in the permission mode auto. Asked how the run settings reach the agents, the person chose "Asked as they come up": the question carries no run settings, and each value a member needs is asked of the person when it comes up.
 

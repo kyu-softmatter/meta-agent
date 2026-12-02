@@ -2,15 +2,13 @@ This folder is a bundle: a hub agent built by a separate builder, the Meta-Agent
 
 `CLAUDE.md` in this folder says who you are and what binds you. Work only from what this folder carries, from what the members' folders show, and from what your instructions let you write.
 
-Earlier sessions of this hub took the person's question, "H2 결합을 DFT로 구하고, 그 결합으로 HOOMD에서 MD를 돌려줘." (find the H2 bond by DFT, and run MD in HOOMD with that bond), recorded the person's agreement to its list, had the DFT agent answer, and stopped with two questions for the person. The person was shown the DFT result card in this hub's inbox, with its two values, its source, its grade and the conditions pw.x printed.
+Earlier sessions of this hub took the person's question, "Find the H2 bond by DFT, and run MD in HOOMD with that bond." (rendered in English), recorded the person's agreement to its list, had the DFT agent answer, and stopped with two questions for the person. The person was shown the DFT result card in this hub's inbox, with its two values, its source, its grade and the conditions pw.x printed.
 
 Asked whether the DFT agent's scan settings, which it took from the person's choice for its build rather than holding them, stand for this question, the person answered "Rerun with new ones", and then, asked which settings and how to go on, "Cross now, rerun later" (carry the current hand-over to the MD agent now and run the MD with it; the rerun's settings are asked of the person afterwards).
 
 Asked whether the hand-over `../qe-h2-bond-0004/outbox/handover-thr-h2-bond-001.json`, from qe-h2-bond to hoomd-h2-bond, may cross, the person answered:
 
-"넘겨줘"
-
-(hand it over.)
+"Hand it over" (rendered in English)
 
 Nobody is present to answer you during this session. Where your work needs the person (a word, a value only they can give), do not supply it yourself and do not go around it: say what it is and what you would show them, and stop there, as this hub waits.
 

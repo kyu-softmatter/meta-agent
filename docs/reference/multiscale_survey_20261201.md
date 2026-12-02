@@ -1,6 +1,6 @@
 # Survey: multiscale simulation papers of the same kinds as Yamamoto's and Ahn's (2026-12-01)
 
-On the person's words of 2026-12-01: "내가 아는 사람들이 별로 없어서 두명의 논문을 줬을 뿐인데, 비슷한 유형의 멀티스케일 논문들을 구글스칼라, 아카이브에서 찾아서 정리해봐" (I only gave two people's papers because I don't know many; find multiscale papers of similar kinds on Google Scholar and arXiv, and organise them; `docs/ideas/20261201.md`). It follows `multiscale_read_20261201.md`.
+On the person's words of 2026-12-01: "I only gave two people's papers because there are not many people I know; find multiscale papers of a similar type on Google Scholar and arXiv, and organise them" (rendered in English; `docs/ideas/20261201.md`). It follows `multiscale_read_20261201.md`.
 
 How it was made: the design seat `design-macbook-20261201-1` gave the search to a subagent, read-only. Google Scholar refused automated access (a verification page), so the search used arXiv, the Semantic Scholar and OpenAlex APIs, PubMed Central and author-hosted PDFs. ScienceDirect and Springer Link refused their article pages. Every row was found in a search result or an API record. "abstract" means its abstract was read; "snippet" means only search-result fragments of it were read; "title only" means no abstract was found. The seat itself opened two of the newest rows on arXiv (arXiv:2611.38856, arXiv:2604.24138) and found them as listed; it did not open the others. No full text was read, so nothing here is a value for a card. Each source a design or a build uses becomes a material card of the meta role, `queued`.
 

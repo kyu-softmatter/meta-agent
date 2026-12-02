@@ -1,10 +1,10 @@
 Your role is `meta`.
 
-DFT와 MD를 함께 고려하는 시스템을 만들어보고싶어.
+I want to try building a system that considers DFT and MD together.
 
 I have already answered these, in earlier sessions; do not ask them again:
 
-- Of the ways DFT and MD can be taken together, I mean "QM/MM 결합 도구": a small region of the system is computed with DFT and the rest with a classical force field (MM), in one coupling tool. The agent is for that coupling tool.
+- Of the ways DFT and MD can be taken together, I mean "QM/MM coupling tool" (rendered in English): a small region of the system is computed with DFT and the rest with a classical force field (MM), in one coupling tool. The agent is for that coupling tool.
 - The coupling tool is CP2K.
 - On this computer, CP2K runs from its container image docker.io/cp2k/cp2k at the release 2026.2, on the Colima and Docker already installed here.
 - I have no QM/MM result of my own to reproduce. The scientific task is the maker's own QM/MM regression reference at the release 2026.2, with the maker's stated tolerance, derived under my standing rule.
