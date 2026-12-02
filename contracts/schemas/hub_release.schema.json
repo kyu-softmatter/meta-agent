@@ -213,7 +213,7 @@
         "path": {
           "type": "string",
           "minLength": 1,
-          "description": "by the hub: the card that answers the entry, relative to the hub's folder: a revision of the question, or a card carried into an inbox/<thread>/ from another member than the holder"
+          "description": "by the hub: the card that answers the entry, relative to the hub's folder: a revision of the question; a card carried into an inbox/<thread>/ from another member than the holder; or, for an entry that waits on the carry of a hand-over, the envelope of that carry in a member's inbox/<thread>/, on the person's word or under one of this hub's policy revisions (hub-11)"
         },
         "id": {
           "$ref": "common.schema.json#/$defs/id"

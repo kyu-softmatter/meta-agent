@@ -22,7 +22,7 @@
     "file": "r1_result-meep-waveguide-absorption-r1.json",
     "card": "result",
     "id": "res-meep-waveguide-absorption-r1",
-    "sha256": "sha256:80216ed5168e838ca2bb66278623448612006877885b496f0548bdfd427255b8",
+    "sha256": "sha256:826ee8672bfa5b80fc58960e844b6366399bd5383a818c5cf11a84d481b4b8b9",
     "origin": "outbox/result-meep-waveguide-absorption-r1.json"
   },
   "trigger": "hub",

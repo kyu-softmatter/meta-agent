@@ -1078,6 +1078,9 @@ def _check25_hub_release(path, data, r, report):
         return
     if not any(str(a.get("quote")) in t for t in hub_records.strings_of(answer)):
         report.fail(25, r, "the quote %r does not stand in the card that answers the entry" % a.get("quote"))
+    if answer.get("card") == "bridge_envelope":
+        _check25_release_by_envelope(apath, answer, hub, members, r, report)
+        return
     if os.path.dirname(apath) == os.path.join(os.path.realpath(hub), "question") or \
             os.path.realpath(os.path.dirname(apath)) == os.path.realpath(os.path.join(hub, "question")):
         if answer.get("card") != "hub_question" or answer.get("id") != data.get("question"):
@@ -1088,6 +1091,33 @@ def _check25_hub_release(path, data, r, report):
     if not _inbox_copy_stands(apath) or frm not in {m.get("agent") for m in members.get("members") or []} or frm == holder:
         report.fail(25, r, "the card that answers the entry is neither a revision of the question nor a card carried "
                            "from another member than the holder, %s" % holder)
+
+
+def _check25_release_by_envelope(apath, env, hub, members, r, report):
+    """An envelope answers a held entry that waits on the carry of a hand-over (hub-11): it stands in the
+    inbox/<thread>/ of a member of this hub, its payload is a hand-over beside it with the bytes it states, and it
+    was carried on the person's word, or on the hub's trigger under one of this hub's policy revisions (tasks/035,
+    at the meta role's ask 20261201-meta-macbook-20261201-1-3)."""
+    here = os.path.dirname(apath)
+    folder = os.path.dirname(os.path.dirname(here))
+    member = any(os.path.realpath(os.path.join(hub, m.get("folder", ""))) == os.path.realpath(folder)
+                 for m in members.get("members") or [])
+    pl = env.get("payload") if isinstance(env.get("payload"), dict) else {}
+    ppath = os.path.join(here, str(pl.get("file") or ""))
+    if os.path.basename(os.path.dirname(here)) != "inbox" or not member:
+        report.fail(25, r, "the envelope that answers the entry is not in the inbox/<thread>/ of a member of this hub")
+        return
+    if pl.get("card") != "handover" or not os.path.isfile(ppath) or "sha256:" + sha256_of(ppath) != pl.get("sha256"):
+        report.fail(25, r, "an envelope answers an entry only where it carried a hand-over, beside it with the bytes it "
+                           "states; this one carried %r" % pl.get("card"))
+        return
+    if env.get("trigger") == "hub":
+        rule = env.get("rule") if isinstance(env.get("rule"), dict) else {}
+        rp = os.path.normpath(os.path.join(folder, *str(rule.get("policy") or "").split("/")))
+        if os.path.realpath(os.path.dirname(rp)) != os.path.realpath(hub) or \
+                not hub_records.POLICY_RE.match(os.path.basename(rp)):
+            report.fail(25, r, "the envelope that answers the entry was carried on the hub's trigger under no policy "
+                               "of this hub")
 
 
 def _hub_question_revisions(hub, qid):

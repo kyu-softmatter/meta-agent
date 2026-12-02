@@ -115,6 +115,8 @@ class HubCarry(unittest.TestCase):
         shutil.rmtree(dest, ignore_errors=True)
         shutil.copytree(os.path.join(HUBS, kind), dest)
         shutil.rmtree(os.path.join(dest, receiver, "inbox", thread))
+        # the release that names the envelope of this carry (hub-11) goes with the envelope it names
+        os.remove(os.path.join(dest, hub, "releases", "rel-%s-002.json" % hub))
         return dest, os.path.join(dest, producer, "outbox", card), os.path.join(dest, receiver), \
             hub_rules.latest_policy(os.path.join(dest, hub))
 
