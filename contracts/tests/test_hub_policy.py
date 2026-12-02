@@ -116,7 +116,7 @@ class HubCarry(unittest.TestCase):
         shutil.copytree(os.path.join(HUBS, kind), dest)
         shutil.rmtree(os.path.join(dest, receiver, "inbox", thread))
         return dest, os.path.join(dest, producer, "outbox", card), os.path.join(dest, receiver), \
-            os.path.join(dest, hub, "hub_policy.json")
+            hub_rules.latest_policy(os.path.join(dest, hub))
 
     def test_carried_under_the_rule_and_judged_by_check_25(self):
         c = validate.Contracts()
@@ -129,6 +129,25 @@ class HubCarry(unittest.TestCase):
                 sub = validate.Report(quiet=True)
                 validate.run_static(dest, c, sub, {1, 2, 25}, include_rejected=True)
                 self.assertEqual(sub.fails, [])
+
+    def test_only_the_latest_policy_revision_carries(self):
+        dest, card, receiver, latest = self.kind(*KINDS[0])
+        first = os.path.join(os.path.dirname(latest), "hub_policy.json")
+        self.assertNotEqual(os.path.realpath(first), os.path.realpath(latest))
+        with self.assertRaises(bridge.Refused) as cm:
+            bridge.carry(card, receiver, "hub", dict(self.RAN), trigger="hub", policy=first)
+        self.assertIn("latest", str(cm.exception))
+
+    def test_a_list_the_hub_went_ahead_with_reads_the_latest_policy(self):
+        hub = os.path.join(self.tmp, "hub-latest")
+        shutil.copytree(os.path.join(HUBS, "dft-md", "h2-bond-hub"), hub)
+        agreed = {"by": "hub", "policy": "v2_hub_policy.json", "told_at": "2026-12-01T12:00:00Z"}
+        self.assertTrue(hub_rules.agreement_stands(hub, agreed))
+        latest = hub_rules.latest_policy(hub)
+        p = load(latest)
+        p["list"] = "ask_once"
+        dump(latest, p)
+        self.assertFalse(hub_rules.agreement_stands(hub, agreed))
 
     def test_without_the_policy_it_crosses_only_on_the_persons_word(self):
         _, card, receiver, _ = self.kind(*KINDS[0])

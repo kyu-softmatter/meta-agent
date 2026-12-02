@@ -15,8 +15,12 @@ carry on the hub's trigger is to read the same ones. Standard library only.
 """
 import json
 import os
+import re
 
 RULE_CONDITIONS = ("declared", "registry_unit", "not_held", "not_e6")
+# a hub's policy and its later revisions, a later ceiling being the next one (tasks/035, the meta role's ask
+# 20261201-meta-macbook-20261201-1-2)
+POLICY_RE = re.compile(r"^(?:v([0-9]+)_)?hub_policy\.json$")
 
 
 def _load(path):
@@ -27,14 +31,31 @@ def _load(path):
         return None
 
 
+def policy_revisions(hub):
+    """[(revision, path)] of a hub's hub_policy.json and its later revisions v<N>_hub_policy.json, in order."""
+    out = []
+    for name in os.listdir(hub) if os.path.isdir(hub) else []:
+        m = POLICY_RE.match(name)
+        if m:
+            out.append((int(m.group(1)) if m.group(1) else 1, os.path.join(hub, name)))
+    return sorted(out)
+
+
+def latest_policy(hub):
+    """The path of a hub's latest policy revision, or None."""
+    revs = policy_revisions(hub)
+    return revs[-1][1] if revs else None
+
+
 def agreement_stands(hub, agreed):
     """The person's words agreeing to a question's list, or the hub's going ahead where its policy's list is
     tell_and_go and it told the person."""
     if not isinstance(agreed, dict):
         return False
     if agreed.get("by") == "hub":
-        policy = _load(os.path.join(hub, "hub_policy.json"))
-        return agreed.get("policy") == "hub_policy.json" and isinstance(policy, dict) \
+        latest = latest_policy(hub)
+        policy = _load(latest) if latest else None
+        return bool(POLICY_RE.match(str(agreed.get("policy") or ""))) and isinstance(policy, dict) \
             and policy.get("card") == "hub_policy" and policy.get("list") == "tell_and_go" and bool(agreed.get("told_at"))
     return bool(str(agreed.get("words") or "").strip())
 

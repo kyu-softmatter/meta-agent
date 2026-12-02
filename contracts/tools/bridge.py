@@ -159,8 +159,10 @@ def _check_hub_handover(card, producer, receiver, policy):
                       "without it, it crosses only on the person's word")
     policy = os.path.abspath(policy)
     data = _load(policy)
-    if not isinstance(data, dict) or data.get("card") != "hub_policy" or os.path.basename(policy) != "hub_policy.json":
-        raise Refused("%s is not a hub's hub_policy.json" % policy)
+    if not isinstance(data, dict) or data.get("card") != "hub_policy" or not hub_rules.POLICY_RE.match(os.path.basename(policy)):
+        raise Refused("%s is not a hub's hub_policy.json or a later revision of it" % policy)
+    if os.path.realpath(hub_rules.latest_policy(os.path.dirname(policy)) or "") != os.path.realpath(policy):
+        raise Refused("%s is not the hub's latest policy revision: a hand-over is carried under the latest" % policy)
     hub = os.path.dirname(policy)
     members = _members(hub)
     if members is None or not _same_agent(data.get("hub"), members.get("hub")):
