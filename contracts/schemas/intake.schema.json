@@ -769,6 +769,147 @@
           }
         }
       }
+    },
+    "multiscale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "asked"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "handover",
+            "coupling_tool",
+            "ensemble_toolkit",
+            "unknown"
+          ],
+          "description": "handover: each engine its own agent, values handed a few times under a hub; coupling_tool: one coupling tool exchanging between scales every step, one agent for it; ensemble_toolkit: one engine run as many short trajectories by a toolkit, one agent for the toolkit; unknown: the question waits"
+        },
+        "asked": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "the n of the entry of questions_for_the_person that asks the kind"
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "verbatim",
+            "date"
+          ],
+          "properties": {
+            "verbatim": {
+              "type": "string",
+              "minLength": 1,
+              "description": "the person's answer, verbatim, as the intake's answer to the question `asked` records it"
+            },
+            "gloss": {
+              "type": "string"
+            },
+            "date": {
+              "$ref": "common.schema.json#/$defs/date"
+            },
+            "recorded_in": {
+              "type": "string",
+              "description": "the docs/ideas file that carries the words"
+            }
+          }
+        },
+        "with": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "handover: the rids of the other members' requests, each of which names this one"
+        },
+        "engines": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "coupling_tool and ensemble_toolkit: the engines behind the tool, by name"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "const": "unknown"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "words"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "words"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "handover"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "with"
+            ],
+            "properties": {
+              "with": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "coupling_tool",
+                  "ensemble_toolkit"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "engines"
+            ],
+            "properties": {
+              "engines": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "description": "where the request joins two or more engines or scales: which kind of multiscale work it is, the person's answer at intake, never inferred (meta_agent/tasks/037; the person, 2026-12-01, 'Yes, design it'); absent for a request of one engine and one scale"
     }
   },
   "additionalProperties": false,

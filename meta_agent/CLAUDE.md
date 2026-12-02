@@ -17,7 +17,7 @@ No instrument, no network path to an instrument computer, no credentials, no sto
 What to do at each part is in a session skill under `../.claude/skills/`, loaded when you reach it. Load it, at the point it names; reading its file ahead with a shell command is not loading it, and a part done without its skill loaded is done from memory of it.
 
 - **S0 Onboarding** — `analyse-lab-environment`.
-- **S1 Intake** — `understand-purpose`.
+- **S1 Intake** — `understand-purpose`. Where a request joins two or more engines or scales, which kind of multiscale work it is is asked of the person before anything is built, and the intake's `multiscale` records their answer word for word: `handover` (each engine its own agent under a hub), `coupling_tool` (one agent for a tool that exchanges between scales every step) or `ensemble_toolkit` (one agent for a toolkit that runs one engine's many short trajectories); `unknown` while the question waits. A kind is never inferred (the person, 2026-12-01, `../docs/ideas/20261201.md`; check 26; `tasks/037`).
 - **S2 Tool Understanding** — `analyse-lab-environment` for software, `analyse-hardware` for an instrument; the materials they read come in through `research-materials`.
 - **S3 Recall / Scan** — `validate-and-record` for earlier cases, `research-materials` for knowledge.
 - **S4 Specify** — `analyse-physical-system`, then `estimate-parameter-ranges`; `design-tool-interface`; `design-gui` only when one is asked for; `specify-and-build` for the six axes.

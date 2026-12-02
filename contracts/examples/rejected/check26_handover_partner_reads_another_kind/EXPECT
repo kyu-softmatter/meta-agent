@@ -1,0 +1,3 @@
+check 26
+
+The DFT request names the MD request as its partner in a hand-over, and the MD request does not name the DFT one back; the members of one hand-over name each other.

@@ -37,7 +37,7 @@ GIT_REPO = os.environ.get(GATE_ENV) or REPO  # where git is asked; differs from 
 EXPORTED = bool(os.environ.get(GATE_ENV))
 SCHEMAS = os.path.join(HERE, "schemas")
 REJECTED = os.path.join(HERE, "examples", "rejected")
-IMPLEMENTED = [1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25]
+IMPLEMENTED = [1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26]
 SKIP_DIRS = {".git", ".agent", ".venv", ".pixi", "node_modules", "__pycache__"}
 
 def judge_the_commits_tree(argv):
@@ -2618,6 +2618,78 @@ def check18(md_by_dir, report, tree):
             check18_graph(graph, pages, info, report, tree)
 
 
+# ----------------------------------------------------------------------------
+# check 26: which kind of multiscale work a request is, the person's answer at intake (meta_agent/tasks/037)
+# ----------------------------------------------------------------------------
+INTAKE_RE = re.compile(r"^(?:v([0-9]+)_)?intake\.json$")
+
+
+def _latest_intake(folder):
+    """The latest revision of the intake in a request's folder, as (path, card), or (None, None)."""
+    best = None
+    for name in os.listdir(folder) if os.path.isdir(folder) else []:
+        m = INTAKE_RE.match(name)
+        if m:
+            n = int(m.group(1)) if m.group(1) else 1
+            if best is None or n > best[0]:
+                best = (n, os.path.join(folder, name))
+    if best is None:
+        return None, None
+    try:
+        return best[1], load_json(best[1])
+    except (ValueError, UnicodeDecodeError, OSError):
+        return best[1], None
+
+
+def check26(cards, c, report, tree):
+    """Where a request joins two or more engines or scales, its intake says which kind of multiscale work it is
+    in the person's words, never inferred: the kind's question is an entry of questions_for_the_person, and a
+    kind other than unknown quotes that entry's answer verbatim; a hand-over's requests name each other and read
+    the same kind; a coupling tool or an ensemble toolkit is one request for one tool, naming the engines behind
+    it (the person, 2026-12-01, 'Yes, design it'; tasks/037)."""
+    for path, data in cards:
+        if card_name(data) != "intake" or not isinstance(data.get("multiscale"), dict):
+            continue
+        folder = os.path.dirname(os.path.abspath(path))
+        latest, _ = _latest_intake(folder)
+        if latest is None or os.path.realpath(latest) != os.path.realpath(path):
+            continue
+        r = rel(path, tree)
+        ms = data["multiscale"]
+        kind = ms.get("kind")
+        q = next((x for x in data.get("questions_for_the_person") or []
+                  if isinstance(x, dict) and x.get("n") == ms.get("asked")), None)
+        if q is None:
+            report.fail(26, r, "the kind of multiscale work is asked by question %r, which the intake does not hold; "
+                               "the kind is the person's, asked at intake" % ms.get("asked"))
+            continue
+        answer = q.get("answer") if isinstance(q.get("answer"), dict) else None
+        if kind == "unknown":
+            if answer is not None:
+                report.fail(26, r, "question %s is answered, and the kind still reads unknown" % ms.get("asked"))
+        else:
+            said = (ms.get("words") or {}).get("verbatim")
+            if answer is None or answer.get("verbatim") != said:
+                report.fail(26, r, "the kind %r is not the person's answer to question %s, word for word; a kind is "
+                                   "never inferred" % (kind, ms.get("asked")))
+        if kind == "handover":
+            for rid in ms.get("with") or []:
+                ppath, partner = _latest_intake(os.path.join(os.path.dirname(folder), rid))
+                pms = (partner or {}).get("multiscale") if isinstance(partner, dict) else None
+                if not isinstance(pms, dict):
+                    report.fail(26, r, "the hand-over names request %s, whose intake reads no kind of multiscale work" % rid)
+                elif pms.get("kind") != "handover" or data.get("rid") not in (pms.get("with") or []):
+                    report.fail(26, r, "request %s reads %r and does not name %s back; the members of one hand-over "
+                                       "read the same kind and name each other" % (rid, pms.get("kind"), data.get("rid")))
+        elif kind in ("coupling_tool", "ensemble_toolkit"):
+            if len(data.get("tools") or []) > 1:
+                report.fail(26, r, "a %s is one request for one tool; this intake carries %d tools" % (
+                    kind, len(data.get("tools") or [])))
+            if (data.get("tool") or {}).get("kind") not in ("engine", "analysis_software"):
+                report.fail(26, r, "the request of a %s is for the tool that runs the scales together, an engine or "
+                                   "a program; its tool is of kind %r" % (kind.replace("_", " "), (data.get("tool") or {}).get("kind")))
+
+
 def run_static(tree, c, report, checks, include_rejected=False):
     cards, md_by_dir = scan(tree, report, include_rejected=include_rejected)
     if 1 in checks:
@@ -2658,6 +2730,8 @@ def run_static(tree, c, report, checks, include_rejected=False):
         check12(cards, c, report, tree)
     if 25 in checks:
         check25(cards, c, report, tree)
+    if 26 in checks:
+        check26(cards, c, report, tree)
     report.ran.update(ch for ch in checks if isinstance(ch, int))
     card_dirs = {os.path.dirname(p) for p, _ in cards}
     return len(cards), sum(len(v) for d, v in md_by_dir.items() if d in card_dirs), cards

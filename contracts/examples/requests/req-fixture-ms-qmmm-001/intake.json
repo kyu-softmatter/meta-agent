@@ -1,0 +1,111 @@
+{
+  "card": "intake",
+  "schema_version": "0.1",
+  "id": "intake-fixture-ms-qmmm-001",
+  "rid": "req-fixture-ms-qmmm-001",
+  "revision": 1,
+  "author": "meta-macbook-20261201-1",
+  "created_at": "2026-12-01T13:00:00Z",
+  "numbers": [],
+  "assumptions": [],
+  "degraded": [],
+  "status": "draft",
+  "stage": "reading",
+  "agent_name": "fixture-ms-qmmm",
+  "requested_by": "human",
+  "request_source": "a fixture of a request that joins two or more engines or scales (meta_agent/tasks/037)",
+  "paragraph": "a fixture agent for a QM/MM coupling code",
+  "reading": {
+    "taken": "the kind the person chose",
+    "why": "asked at intake",
+    "asked": "question 3"
+  },
+  "science_task": "a fixture question across scales",
+  "tool": {
+    "name": "a QM/MM coupling code",
+    "kind": "engine",
+    "registry_id": null,
+    "material_refs": []
+  },
+  "methods": [
+    "dft",
+    "md"
+  ],
+  "executes": "engine",
+  "must_not": [
+    "invent a number",
+    "choose a tolerance",
+    "run the engine where the person has not said it may run",
+    "write a safety value"
+  ],
+  "knowledge_needs": [
+    "the relation between particle volume, box volume and volume fraction"
+  ],
+  "parameter_scope": [
+    "volume_fraction",
+    "particle_count"
+  ],
+  "destination": "undecided; the person says where the bundle lands",
+  "priorities": [
+    "scientific validity",
+    "reproducibility",
+    "small bundle"
+  ],
+  "lab_profile_ref": "lab-fixture-01",
+  "gui_choice": "undecided",
+  "analysis_permission": null,
+  "tool_reading": [
+    {
+      "claim": "a simulation object holds one state and the operations that act on it",
+      "kind": "observed",
+      "basis": "documentation",
+      "loci": [
+        "the tutorial's first section"
+      ],
+      "capability": "io_format"
+    }
+  ],
+  "notes": {
+    "methods": "the registry lists the method without verification"
+  },
+  "questions_for_the_person": [
+    {
+      "n": 1,
+      "needed_before": "the goal",
+      "question": "May a built agent run the engine itself, and where?",
+      "how": "an answer to the lab's policy questions"
+    },
+    {
+      "n": 2,
+      "needed_before": "the goal",
+      "question": "Is the reading right, or are scripts wanted that the person runs?"
+    },
+    {
+      "n": 3,
+      "needed_before": "the goal",
+      "question": "Which kind of multiscale work is this: values handed between engines' agents under a hub, one coupling tool exchanging every step, or one engine run as many short trajectories by a toolkit?",
+      "answer": {
+        "verbatim": "fixture words: one coupling tool, the small region in DFT and the rest in MM",
+        "date": "2026-12-01",
+        "recorded_in": "fixture"
+      }
+    }
+  ],
+  "persons_words": {
+    "verbatim": "fixture words of the person asking for a system across scales",
+    "gloss": "a fixture",
+    "date": "2026-12-01"
+  },
+  "multiscale": {
+    "kind": "coupling_tool",
+    "asked": 3,
+    "words": {
+      "verbatim": "fixture words: one coupling tool, the small region in DFT and the rest in MM",
+      "date": "2026-12-01"
+    },
+    "engines": [
+      "a DFT engine",
+      "an MM engine"
+    ]
+  }
+}
