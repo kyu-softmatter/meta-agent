@@ -1,5 +1,5 @@
 """Template v32 and the builder: two built agents hand values to each other through cards (meta_agent/tasks/031; the
-person, 2026-11-20, '둘로하고 각각 소통을 할 수 있게', 'Design a bridge now', 'Use if declared').
+person, 2026-11-20, 'Two, and each able to communicate with the other' (rendered in English), 'Design a bridge now', 'Use if declared').
 
 A build whose parameter rows declare a hand-over writes envelope/handovers.json and the registry it converts by, makes
 outbox/, inbox/ and received/, and fills the Hand-overs section; src/handover.py writes a hand-over card from a skill's

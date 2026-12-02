@@ -167,7 +167,7 @@ class TheWorkflow(unittest.TestCase):
 
 
 class TheBuilderRecords(unittest.TestCase):
-    WORDS = {"docs/ideas/20261116.md": [{"verbatim": "그 값들은 정확히 비교한다", "gloss": "those values are compared exactly",
+    WORDS = {"docs/ideas/20261116.md": [{"verbatim": "Those values are compared exactly (rendered in English)", "gloss": "those values are compared exactly",
                                          "date": "2026-11-16"}]}
 
     def setUp(self):
@@ -207,11 +207,11 @@ class TheBuilderRecords(unittest.TestCase):
 
     def test_the_person_s_words_are_gathered_from_the_answers_that_name_their_record(self):
         intake = {"questions_for_the_person": [
-            {"n": 1, "answer": {"verbatim": "예", "gloss": "yes", "date": "2026-11-16", "recorded_in": "docs/ideas/20261116.md"}},
+            {"n": 1, "answer": {"verbatim": "Yes (rendered in English)", "gloss": "yes", "date": "2026-11-16", "recorded_in": "docs/ideas/20261116.md"}},
             {"n": 2, "answer": {"verbatim": "no record named", "date": "2026-11-16"}}]}
         spec = {"held": [{"item": "x", "said": {"verbatim": "hold it", "date": "2026-11-17", "recorded_in": "docs/ideas/20261117.md"}}]}
         self.assertEqual(bundle_mod.words_by_record(intake, spec),
-                         {"docs/ideas/20261116.md": [{"verbatim": "예", "date": "2026-11-16", "gloss": "yes"}],
+                         {"docs/ideas/20261116.md": [{"verbatim": "Yes (rendered in English)", "date": "2026-11-16", "gloss": "yes"}],
                           "docs/ideas/20261117.md": [{"verbatim": "hold it", "date": "2026-11-17"}]})
 
 

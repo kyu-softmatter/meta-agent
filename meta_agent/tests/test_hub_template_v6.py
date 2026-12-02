@@ -23,6 +23,7 @@ import unittest
 from meta_agent.src import cards
 from meta_agent.src.build import hubs as hubs_mod
 from meta_agent.tests import test_template_v40 as v40
+from meta_agent.tests import test_hub_template_v5 as v5
 from meta_agent.tests.test_hub_template_v1 import (BUILDS, DFT, MD, PURPOSE, REPO, VALIDATE, WORDS, copy_build, draft,
                                                    fake_claude, lay_out, ok, run)
 
@@ -60,7 +61,7 @@ class TheBuilder(unittest.TestCase):
         self.assertEqual((pol["list"], pol["release"], pol["ceiling_mode"]), ("tell_and_go", "answered_by_card", None))
         self.assertEqual(pol["hub"], {"agent": "h2-bond-hub", "build": "h2-bond-hub/0001"})
         ideas = cards.read_text(os.path.join(REPO, "docs", "ideas", "20261201.md"))
-        self.assertTrue(pol["person_words"] and all(w["words"] in ideas for w in pol["person_words"]))
+        self.assertTrue(pol["person_words"] and all(v5.stands_in(w, ideas) for w in pol["person_words"]))
         deny = cards.load_json(os.path.join(bundle, ".claude", "settings.json"))["permissions"]["deny"]
         self.assertIn("Edit(hub_policy.json)", deny)
         self.assertIn("Write(hub_policy.json)", deny)

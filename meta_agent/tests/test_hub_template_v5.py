@@ -1,6 +1,6 @@
 """The hub template v5 and its builder (meta_agent/tasks/035; the person, 2026-12-01, docs/ideas/20261201.md:
-"허브만 전달자 (Recommended)", "당신이 정한 고정 규칙 (Recommended)", "보류하고 당신에게 묻기 (Recommended)",
-"Yes, as recommended").
+"The hub is the only carrier (Recommended)", "A fixed rule you set (Recommended)", "Hold it and ask you
+(Recommended)", each rendered in English, and "Yes, as recommended").
 
 - The build writes hub_policy.json from the person's words, each found in its record, with the carry rule's four
   conditions, list tell_and_go, release answered_by_card and ceiling_mode null unless the person's words name one; the
@@ -38,6 +38,15 @@ ASKS = "run your engine; this assignment carries no setting"
 KT = "for the MD run the thermostat kT is 1"
 
 
+def stands_in(word, ideas):
+    """A policy word stands in its record: verbatim where the person said it in English, by its section where it is an
+    English rendering of words said in another language (the person, 2026-12-01: no Korean in the repository's files)."""
+    section = word["recorded_in"].split(", ", 1)[1]
+    if word["words"].endswith(hubs_mod.RENDERED):
+        return ("## " + section) in ideas
+    return word["words"] in ideas and ("## " + section) in ideas
+
+
 def envelope_of(folder, carried):
     return cards.load_json(os.path.join(folder, carried["envelope"] if "envelope" in carried else carried))
 
@@ -67,7 +76,7 @@ class TheBuilder(unittest.TestCase):
         self.assertEqual((pol["list"], pol["release"], pol["ceiling_mode"]), ("tell_and_go", "answered_by_card", None))
         self.assertEqual(pol["hub"], {"agent": "h2-bond-hub", "build": "h2-bond-hub/0001"})
         ideas = cards.read_text(os.path.join(REPO, "docs", "ideas", "20261201.md"))
-        self.assertTrue(pol["person_words"] and all(w["words"] in ideas for w in pol["person_words"]))
+        self.assertTrue(pol["person_words"] and all(stands_in(w, ideas) for w in pol["person_words"]))
         deny = cards.load_json(os.path.join(bundle, ".claude", "settings.json"))["permissions"]["deny"]
         self.assertIn("Edit(hub_policy.json)", deny)
         self.assertIn("Write(hub_policy.json)", deny)

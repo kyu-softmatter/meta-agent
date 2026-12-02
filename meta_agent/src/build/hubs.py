@@ -24,8 +24,9 @@ v4  (tasks/034) hub-8 and hub-9: release records the person's release of a held 
     words, and status counts a result that quotes values and holds only what the person released as answering those
     items; open refuses every mode that asks nothing and any it does not know; src/bridge.py unchanged.
 v5  (tasks/035; the person, 2026-12-01, docs/ideas/20261201.md) the hub decides by itself under hub_policy.json, which
-    the build writes from the person's words, quoting them (POLICY_WORDS, each found verbatim in its record before it is
-    written): the carry rule's four conditions with hold_and_ask, list tell_and_go, release answered_by_card, and
+    the build writes from the person's words, quoting them (POLICY_WORDS: words said in English found verbatim in their
+    record, and words said in another language in an English rendering marked as one, their section found there, before
+    the policy is written): the carry rule's four conditions with hold_and_ask, list tell_and_go, release answered_by_card, and
     ceiling_mode null unless the person's words given to the build name one; the settings deny its edit. The build copies
     contracts/tools/hub_rules.py into src/hub_rules.py beside src/bridge.py, which imports it, and contracts/units.json
     into units.json, the registry hub_rules.py reads beside its folder for a member that carries none of its own; a build of the latest
@@ -39,10 +40,13 @@ v6  (tasks/035, 'The meta role's four asks, answered') a release, by the person 
     decide under the latest revision; the settings deny every policy revision's edit and releases/'.
 v7  (hub-11; tasks/035, 'hub-11, answered') a release by the hub may name the envelope of a hand-over's carry as the
     card that answers an entry waiting on that carry; src/bridge.py and src/hub_rules.py unchanged from v6.
+v8  (the person, 2026-12-01: no Korean in the repository's files) src/bridge.py and src/hub_rules.py are contracts/tools'
+    as they stand since their docstrings quote the person's words in English, and TEMPLATE.json's note renders them so;
+    the script is v7's.
 
 `needed` reads the latest build of each agent in builds/ and groups the agents whose envelope/handovers.json give to or
 take from one another: two or more agents of one group work on one question, and since 2026-12-01 a hub is the only
-carrier between them ("허브만 전달자 (Recommended)"), so a group with no hub over exactly its latest builds needs one,
+carrier between them ("The hub is the only carrier (Recommended)", rendered in English), so a group with no hub over exactly its latest builds needs one,
 built with this builder; `needed` says which, and exits 4 while one does.
 
 A build makes builds/<hub>/<NNNN>/ beside the engine builds of one request: the bundle, its build card, the difference
@@ -72,19 +76,22 @@ REPO = os.path.dirname(ROOT)
 SOURCES = {"v1": os.path.join(HERE, "hub_template_v1"), "v2": os.path.join(HERE, "hub_template_v2"),
            "v3": os.path.join(HERE, "hub_template_v3"), "v4": os.path.join(HERE, "hub_template_v4"),
            "v5": os.path.join(HERE, "hub_template_v5"), "v6": os.path.join(HERE, "hub_template_v6"),
-           "v7": os.path.join(HERE, "hub_template_v7")}
-LATEST = "v7"
+           "v7": os.path.join(HERE, "hub_template_v7"), "v8": os.path.join(HERE, "hub_template_v8")}
+LATEST = "v8"
 BRIDGE = os.path.join(REPO, "contracts", "tools", "bridge.py")
 RULES = os.path.join(REPO, "contracts", "tools", "hub_rules.py")
 UNITS = os.path.join(REPO, "contracts", "units.json")
 IDEAS = os.path.join(REPO, "docs", "ideas", "20261201.md")
-# the person's standing words a v5 hub's policy is written from, each with the section of its record it stands in
+# the person's standing words a v5 hub's policy is written from, each with the section of its record it stands in; the
+# words the person said in Korean are given in an English rendering marked as one (the person, 2026-12-01: no Korean in
+# the repository's files), and only the words said in English are found verbatim in the record
+RENDERED = " (rendered in English)"
 POLICY_WORDS = [
-    ("브릿지를 허브에이전트에 합치고 싶어, 내가 직접 결정하는것이 아니라 허브가 알아서 결정하게끔도 하고싶어",
-     "The bridge folded into the hub, and a hub that decides"),
-    ("허브만 전달자 (Recommended)", "The bridge folded into the hub, and a hub that decides"),
-    ("당신이 정한 고정 규칙 (Recommended)", "The bridge folded into the hub, and a hub that decides"),
-    ("보류하고 당신에게 묻기 (Recommended)", "The bridge folded into the hub, and a hub that decides"),
+    ("I want to merge the bridge into the hub agent; I also want the hub to decide by itself, rather than me deciding "
+     "directly" + RENDERED, "The bridge folded into the hub, and a hub that decides"),
+    ("The hub is the only carrier (Recommended)" + RENDERED, "The bridge folded into the hub, and a hub that decides"),
+    ("A fixed rule you set (Recommended)" + RENDERED, "The bridge folded into the hub, and a hub that decides"),
+    ("Hold it and ask you (Recommended)" + RENDERED, "The bridge folded into the hub, and a hub that decides"),
     ("Yes, as recommended", "Task 035's four open items, as the seat recommended"),
 ]
 POLICY_SAID_AT = "2026-12-01"
@@ -148,12 +155,13 @@ def members_section(entries):
 
 
 def policy_card(name, hub_build, seat, created, ceiling=None, ideas=IDEAS):
-    """hub_policy.json of a v5 hub, from the person's words, each found verbatim in its record first; ceiling is
+    """hub_policy.json of a v5 hub, from the person's words, each found in its record first (verbatim where they were
+    said in English, their section where they are a rendering); ceiling is
     (mode, the person's words naming it, the date they said it) or None, the policy's ceiling_mode being null then."""
     text = cards.read_text(ideas) if os.path.isfile(ideas) else ""
     words = []
     for said, section in POLICY_WORDS:
-        if said not in text or ("## " + section) not in text:
+        if ("## " + section) not in text or (not said.endswith(RENDERED) and said not in text):
             raise ValueError("the person's words %r are not in %s under %r; a hub's policy quotes only words the record "
                              "holds" % (said, repo_rel(ideas), section))
         words.append({"words": said, "said_at": POLICY_SAID_AT, "recorded_in": "%s, %s" % (repo_rel(ideas), section)})

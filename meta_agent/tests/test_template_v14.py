@@ -35,7 +35,7 @@ KINDS = {
     "simulation": {"material": "mat-20261117-001", "sheet": "ps-ring-modes-001",
                    "questions": [{"n": 1, "needed_before": "S6", "question": "Which tolerance judges the mode's frequency?"},
                                  {"n": 2, "needed_before": "S4", "question": "Is the page a registered material?",
-                                  "answer": {"verbatim": "아직", "gloss": "not yet", "date": "2026-11-17"}}]},
+                                  "answer": {"verbatim": "Not yet (rendered in English)", "gloss": "not yet", "date": "2026-11-17"}}]},
     "spectrometer": {"material": "mat-20261105-004", "sheet": "ps-peak-fit-002",
                      "questions": [{"n": 1, "needed_before": "S6", "question": "Which tolerance judges the peak position?"},
                                    {"n": 3, "needed_before": "S4", "question": "May the vendor's manual be kept?",
