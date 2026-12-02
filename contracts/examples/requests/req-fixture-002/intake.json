@@ -15,7 +15,7 @@
  "requested_by": "human",
  "request_source": "a conversation with the person, who gave one link and one sentence",
  "persons_words": {
-  "verbatim": "이것을 자동화 하고싶어",
+  "verbatim": "I want to automate this (rendered in English)",
   "gloss": "I want to automate this",
   "with": "the link to an engine's introductory tutorial",
   "date": "2026-11-16"

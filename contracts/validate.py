@@ -37,7 +37,7 @@ GIT_REPO = os.environ.get(GATE_ENV) or REPO  # where git is asked; differs from 
 EXPORTED = bool(os.environ.get(GATE_ENV))
 SCHEMAS = os.path.join(HERE, "schemas")
 REJECTED = os.path.join(HERE, "examples", "rejected")
-IMPLEMENTED = [1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26]
+IMPLEMENTED = [1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27]
 SKIP_DIRS = {".git", ".agent", ".venv", ".pixi", "node_modules", "__pycache__"}
 
 def judge_the_commits_tree(argv):
@@ -2690,6 +2690,96 @@ def check26(cards, c, report, tree):
                                    "a program; its tool is of kind %r" % (kind.replace("_", " "), (data.get("tool") or {}).get("kind")))
 
 
+# ----------------------------------------------------------------------------
+# check 27: no Korean character in a file (the person, 2026-12-01, docs/ideas/20261201.md)
+# ----------------------------------------------------------------------------
+KOREAN_RE = re.compile("[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]")
+KOREAN_LEGACY = os.path.join(HERE, "korean_legacy.json")
+SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv"}
+
+
+def _tree_files(tree):
+    """The files of a judged tree, relative to it: git's tracked files where the tree is a working copy,
+    else every file under it."""
+    p = subprocess.run(["git", "-C", tree, "ls-files", "-z", "--", "."], capture_output=True)
+    if p.returncode == 0 and p.stdout:
+        return [x for x in p.stdout.decode("utf-8", "replace").split("\0") if x]
+    out = []
+    for root, dirs, names in os.walk(tree):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        for n in names:
+            out.append(os.path.relpath(os.path.join(root, n), tree).replace(os.sep, "/"))
+    return out
+
+
+def _json_strings(x):
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for k, v in x.items():
+            yield k
+            for t in _json_strings(v):
+                yield t
+    elif isinstance(x, list):
+        for v in x:
+            for t in _json_strings(v):
+                yield t
+
+
+def _korean_in(name, text):
+    """(line, what) of the first Korean character in a file's text, read as it is and, for JSON or a JSON log,
+    through its escapes as well; or None."""
+    m = KOREAN_RE.search(text)
+    if m:
+        return text.count("\n", 0, m.start()) + 1, "a Korean character"
+    if name.endswith(".json") or name.endswith(".jsonl"):
+        for i, line in enumerate(text.splitlines() if name.endswith(".jsonl") else [text], 1):
+            try:
+                data = json.loads(line)
+            except ValueError:
+                continue
+            if any(KOREAN_RE.search(t) for t in _json_strings(data)):
+                return (i if name.endswith(".jsonl") else 1), "a Korean character written as an escape"
+    return None
+
+
+def check27(tree, report, include_rejected=False):
+    """No file holds a Korean character, so that none remains when the system is published (the person,
+    2026-12-01, 'No Korean left in the repository's files'). A file of contracts/korean_legacy.json, a record or
+    a template written before the check, keeps one only inside the bytes the list gives it."""
+    try:
+        legacy = (load_json(KOREAN_LEGACY) or {}).get("files") or {}
+    except (OSError, ValueError, UnicodeDecodeError):
+        legacy = {}
+    for name in _tree_files(tree):
+        if not include_rejected and name.startswith("contracts/examples/rejected/"):
+            continue
+        path = os.path.join(tree, *name.split("/"))
+        try:
+            with open(path, "rb") as f:
+                raw = f.read()
+            text = raw.decode("utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        if name in legacy:
+            keep = legacy[name]
+            if not isinstance(keep, int):
+                continue
+            rest = raw[keep:].decode("utf-8", "ignore")
+            found = _korean_in(name, rest)
+            if found:
+                line, what = found
+                report.fail(27, name, "%s past the %d bytes it held when check 27 landed (its line %d of what "
+                                      "follows them): a record keeps the Korean it was written with, and nothing "
+                                      "new adds any" % (what, keep, line))
+            continue
+        found = _korean_in(name, text)
+        if found:
+            line, what = found
+            report.fail(27, name, "line %d holds %s; every file is in English, the person's words in an English "
+                                  "rendering (root CLAUDE.md)" % (line, what))
+
+
 def run_static(tree, c, report, checks, include_rejected=False):
     cards, md_by_dir = scan(tree, report, include_rejected=include_rejected)
     if 1 in checks:
@@ -2732,6 +2822,8 @@ def run_static(tree, c, report, checks, include_rejected=False):
         check25(cards, c, report, tree)
     if 26 in checks:
         check26(cards, c, report, tree)
+    if 27 in checks:
+        check27(tree, report, include_rejected)
     report.ran.update(ch for ch in checks if isinstance(ch, int))
     card_dirs = {os.path.dirname(p) for p, _ in cards}
     return len(cards), sum(len(v) for d, v in md_by_dir.items() if d in card_dirs), cards
