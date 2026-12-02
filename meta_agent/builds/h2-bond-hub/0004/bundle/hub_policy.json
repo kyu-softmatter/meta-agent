@@ -1,0 +1,55 @@
+{
+  "card": "hub_policy",
+  "schema_version": "0.1",
+  "id": "hp-h2-bond-hub-001",
+  "revision": 1,
+  "author": "builder",
+  "created_at": "2026-12-02T00:52:03Z",
+  "numbers": [],
+  "degraded": [],
+  "status": "draft",
+  "note": "what this hub decides by itself, written by its build (meta-macbook-20261201-1) from the person's words of 2026-12-01 (meta_agent/tasks/035); the hub's settings deny its session an edit of it",
+  "hub": {
+    "agent": "h2-bond-hub",
+    "build": "h2-bond-hub/0004"
+  },
+  "person_words": [
+    {
+      "words": "브릿지를 허브에이전트에 합치고 싶어, 내가 직접 결정하는것이 아니라 허브가 알아서 결정하게끔도 하고싶어",
+      "said_at": "2026-12-01",
+      "recorded_in": "docs/ideas/20261201.md, The bridge folded into the hub, and a hub that decides"
+    },
+    {
+      "words": "허브만 전달자 (Recommended)",
+      "said_at": "2026-12-01",
+      "recorded_in": "docs/ideas/20261201.md, The bridge folded into the hub, and a hub that decides"
+    },
+    {
+      "words": "당신이 정한 고정 규칙 (Recommended)",
+      "said_at": "2026-12-01",
+      "recorded_in": "docs/ideas/20261201.md, The bridge folded into the hub, and a hub that decides"
+    },
+    {
+      "words": "보류하고 당신에게 묻기 (Recommended)",
+      "said_at": "2026-12-01",
+      "recorded_in": "docs/ideas/20261201.md, The bridge folded into the hub, and a hub that decides"
+    },
+    {
+      "words": "Yes, as recommended",
+      "said_at": "2026-12-01",
+      "recorded_in": "docs/ideas/20261201.md, Task 035's four open items, as the seat recommended"
+    }
+  ],
+  "carry": {
+    "conditions": [
+      "declared",
+      "registry_unit",
+      "not_held",
+      "not_e6"
+    ],
+    "otherwise": "hold_and_ask"
+  },
+  "list": "tell_and_go",
+  "release": "answered_by_card",
+  "ceiling_mode": null
+}
