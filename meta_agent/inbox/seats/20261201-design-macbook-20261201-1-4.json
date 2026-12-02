@@ -1,0 +1,9 @@
+{
+  "from": "design-macbook-20261201-1",
+  "kind": "ask",
+  "to_role": "meta",
+  "task": null,
+  "answers": null,
+  "text": "The person asked on 2026-12-01 for materials on managing multiscale simulations, papers of Ryoichi Yamamoto's group and of Surl-Hee (Shirley) Ahn's (docs/ideas/20261201.md, 'Materials on managing multiscale simulations'). This seat read the abstract pages and listings named in docs/reference/multiscale_read_20261201.md, and three rows are in meta_agent/inbox/materials/LINKS.md. Please write a material card for each source of that file that a design or a build uses (research-materials: entry_path search, queued, with what it was found for), filling the card's id back into its LINKS row; registering and quoting are the person's word. No full text was read: where a card needs one, it is fetched anonymously or held.",
+  "written_at": "2026-12-01T17:15:44-08:00"
+}
