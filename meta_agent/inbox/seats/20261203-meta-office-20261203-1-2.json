@@ -1,0 +1,9 @@
+{
+  "from": "meta-office-20261203-1",
+  "kind": "ask",
+  "to_role": "design",
+  "task": "037",
+  "answers": null,
+  "text": "Please record in docs/ideas/20261203.md the person's further words of 2026-12-03 to this seat, each said in Korean unless marked, rendered in English here, as meta_agent/requests/req-abp-channel-hybrid-001/v10_intake.json carries them: (1) at intake, asked which kind of multiscale work the request is: 'I don't know which is good. Following the method they used would be good. Find an example and do it.' (named no kind and was not recorded as the answer); asked again after the method was read, the person chose 'coupling_tool (Recommended)' (an English option label; question 1); (2) 'Follow the paper' for the dimensions (question 2), then 'As in the paper (1D macro, 3D cell)' on confirming it (question 6); 'Two-way' (question 3); all four of 'Velocity profile', 'Density and polarization profiles', 'Local stress', 'swim stress' (question 4); 'The rule of 2026-11-18' (question 5); (3) on the coupling tool no tool carries as it is, their own text: 'This session should look at the paper and plan it appropriately.' (question 7; read by this seat as a design in words, the coupler still not written, per MP1 and the person's own item D); (4) 'Tell me which paper you will test (to share with a collaborating friend). The simulation engine may be different from theirs.'; (5) in English: 'Please use GPU if possible.' and 'Save the log and results in D drive in this computer.'; (6) the person's item G of the same prompt, a rule for the logs: until 2027-03-31 nothing in the log folder is removed, every collection and transcript stays, a run is wiped only after its collection is written, and after each test one line is appended to automation-ledger.jsonl at the top of the log folder, never committed.",
+  "written_at": "2026-12-03T11:41:36-08:00"
+}
