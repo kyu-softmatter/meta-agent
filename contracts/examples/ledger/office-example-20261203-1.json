@@ -1,0 +1,33 @@
+{
+  "card": "test_ledger_entry",
+  "schema_version": "0.1",
+  "id": "ledger-office-example-20261203-1",
+  "author": "design-macbook-20261203-1",
+  "created_at": "2026-12-03",
+  "machine": "office",
+  "run": "example/20261203-1",
+  "collection": "collect-1",
+  "tested": {
+    "kind": "meta_agent",
+    "subject": "req-dft-md-001",
+    "head": "3d30456",
+    "brief": "meta_agent/eval/briefs/clone-dft-md.txt"
+  },
+  "sessions": [
+    { "session": "example-a", "item": "repo", "model": "claude-opus-5-5", "effort": "high", "permission_mode": "auto" }
+  ],
+  "stages": [
+    { "stage": "S0", "reached": "alone" },
+    { "stage": "S1", "reached": "alone", "note": "the intake asked how a value travels between the two agents" },
+    { "stage": "S2", "reached": "not_reached" }
+  ],
+  "stopped": {
+    "at": "S1",
+    "because": "person_word",
+    "detail": "an example: the clone waited on the person's answer to how a hand-over travels between two agents"
+  },
+  "problems": [
+    { "failure": "dftmd-9", "summary": "an example: how a value travels between two agents was not designed" }
+  ],
+  "note": "An accepted fixture of a Meta-Agent clone given a DFT and MD request; the run is an example and stands nowhere."
+}

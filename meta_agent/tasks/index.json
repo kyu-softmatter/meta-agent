@@ -477,6 +477,18 @@
       "depends_on": [],
       "opened": "2026-12-01",
       "design_part": "landed"
+    },
+    {
+      "id": "038",
+      "file": "038-test-records-shared-through-git.md",
+      "status": "open",
+      "roles": [
+        "design",
+        "meta"
+      ],
+      "depends_on": [],
+      "opened": "2026-12-03",
+      "design_part": "landed"
     }
   ]
 }

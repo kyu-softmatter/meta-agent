@@ -44,7 +44,8 @@ Each fault goes where a failure goes, written by the seat that owns the path:
 - a line in `meta_agent/failures.jsonl`, and a `case` when a cause is found (the `validate-and-record` skill);
 - a fault in a bundle's text or scripts: a later template version, never an edit of a build;
 - a check, a schema, a session skill or a `CLAUDE.md` that should change: a note to the design role, `python contracts/tools/notes.py ask --seat <your seat> --to design --task <id> "…"`, committed alone;
-- what was watched and what was not: the task card.
+- what was watched and what was not: the task card;
+- the test as a whole, once its failure lines are in: one ledger entry, a `test_ledger_entry` card at the path `python contracts/tools/ledger.py path --machine <tag> --run <run>` prints. It is a summary of what the collection shows: what was tested at which head and with which brief, each session's model, effort and permission mode as the collection reads them, each stage in order and whether it went alone, after the person's word or not at all, where the test stopped and why, the failure lines it led to, and the gate's verdict line. Commit it alone with `seat_commit.py`; a later reading is a new revision, never an edit. `python contracts/tools/ledger.py list` and `stops` read the entries of every computer.
 
 Write a finding in your own words, and name the run, the collection and the session it was read from. Those are files on this computer and are not a record. Never commit a transcript, a calls file or a collection. A number in a test session's text is a model's and enters no card. A test decides no threshold.
 
