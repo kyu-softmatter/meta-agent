@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://meta-agent.invalid/schemas/test_ledger_entry.schema.json",
+  "title": "test_ledger_entry",
+  "description": "One test, once read, as a summary shared through git: what was tested, on which computer, what each session ran on, which stages went without the person, where the test stopped and why, and the failure lines it led to. The transcripts and the collection stay in the computer's log folder and are never committed. File: meta_agent/eval/ledger/<machine>-<run, '/' as '-'>.json (the person, 2026-12-03, docs/ideas/20261203.md; plan.md 14-44; tasks/038). Checks 1 and 28.",
+  "type": "object",
+  "properties": {
+    "card": { "const": "test_ledger_entry" },
+    "schema_version": { "type": "string", "const": "0.1" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "revision": { "type": "integer", "minimum": 1 },
+    "supersedes": { "$ref": "common.schema.json#/$defs/id" },
+    "author": { "$ref": "common.schema.json#/$defs/author" },
+    "created_at": { "$ref": "common.schema.json#/$defs/datetime" },
+    "machine": { "type": "string", "minLength": 1, "description": "the tag the person gave the computer the test ran on (contracts/seats.json machines)" },
+    "run": { "type": "string", "pattern": "^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)?$", "description": "the run's name as testfolder.py gave it, with its category folder when it has one" },
+    "collection": { "type": "string", "minLength": 1, "description": "the collection the entry was read from, by its name in the log folder" },
+    "tested": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "subject", "head"],
+      "properties": {
+        "kind": { "enum": ["meta_agent", "bundle", "hub"], "description": "a clone of the Meta-Agent given a request, a built bundle standing alone, or a hub with its members" },
+        "subject": { "type": "string", "minLength": 1, "description": "the request id, or the build folder" },
+        "head": { "$ref": "common.schema.json#/$defs/commit" },
+        "brief": { "type": "string", "pattern": "^meta_agent/eval/briefs/[^/]+$", "description": "the brief the sessions were given, as committed" }
+      }
+    },
+    "sessions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["session", "item", "model", "effort", "permission_mode"],
+        "properties": {
+          "session": { "type": "string", "minLength": 1 },
+          "item": { "type": "string", "minLength": 1 },
+          "model": { "type": "string", "minLength": 1, "description": "as the collection reads it from the command the session was started with" },
+          "effort": { "type": "string", "minLength": 1 },
+          "permission_mode": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "description": "in the order they were met: the pipeline's S0 to S7 for the Meta-Agent, a bundle's own steps for a bundle",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["stage", "reached"],
+        "properties": {
+          "stage": { "type": "string", "minLength": 1 },
+          "reached": { "enum": ["alone", "with_person", "not_reached"], "description": "alone: no word of the person was needed; with_person: it went on only after the person's word; not_reached" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "stopped": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["because", "detail"],
+      "properties": {
+        "at": { "type": "string", "minLength": 1, "description": "the stage it stopped at; absent when it finished" },
+        "because": { "enum": ["finished", "person_word", "fault", "missing_tool", "permission", "held", "time_or_budget", "other"] },
+        "detail": { "type": "string", "minLength": 1 }
+      }
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["failure", "summary"],
+        "properties": {
+          "failure": { "type": "string", "minLength": 1, "description": "the fault id of a line of meta_agent/failures.jsonl" },
+          "summary": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "gate": { "type": "string", "description": "the VERDICT line the collection read in the item, verbatim" },
+    "note": { "type": "string" }
+  },
+  "required": ["card", "schema_version", "id", "author", "created_at", "machine", "run", "collection", "tested", "sessions", "stages", "stopped", "problems"],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "properties": { "stopped": { "properties": { "because": { "const": "finished" } } } } },
+      "then": { "properties": { "stopped": { "not": { "required": ["at"] } } } },
+      "else": { "properties": { "stopped": { "required": ["at"] } } }
+    },
+    {
+      "if": { "properties": { "stopped": { "properties": { "because": { "const": "fault" } } } } },
+      "then": { "properties": { "problems": { "minItems": 1 } } }
+    }
+  ]
+}

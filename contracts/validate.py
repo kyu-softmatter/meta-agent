@@ -37,7 +37,7 @@ GIT_REPO = os.environ.get(GATE_ENV) or REPO  # where git is asked; differs from 
 EXPORTED = bool(os.environ.get(GATE_ENV))
 SCHEMAS = os.path.join(HERE, "schemas")
 REJECTED = os.path.join(HERE, "examples", "rejected")
-IMPLEMENTED = [1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27]
+IMPLEMENTED = [1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28]
 SKIP_DIRS = {".git", ".agent", ".venv", ".pixi", "node_modules", "__pycache__"}
 
 def judge_the_commits_tree(argv):
@@ -2691,6 +2691,67 @@ def check26(cards, c, report, tree):
 
 
 # ----------------------------------------------------------------------------
+# check 28: a test's summary shared through git (the person, 2026-12-03, docs/ideas/20261203.md; tasks/038)
+# ----------------------------------------------------------------------------
+LEDGER_NAME_RE = re.compile(r"^(?:v[0-9]+_)?(.+)\.json$")
+
+
+def _fault_ids(tree):
+    ids = set()
+    path = os.path.join(tree, "meta_agent", "failures.jsonl")
+    if not os.path.isfile(path):
+        return ids
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            fault = (d.get("detail") or {}).get("fault") if isinstance(d, dict) else None
+            if isinstance(fault, str):
+                ids.add(fault)
+    return ids
+
+
+def check28(cards, c, report, tree):
+    """A test, once read, is summed up in a ledger entry that git carries between computers: the computer is one
+    the person gave a tag, the file is named for the computer and the run, the stage it stopped at is one of its
+    stages, each failure line it names stands in meta_agent/failures.jsonl, and the brief it names is committed
+    (the person, 2026-12-03, 'Summary ledger only (Recommended)'; tasks/038)."""
+    faults = None
+    machines = c.seats.get("machines") or {}
+    for path, data in cards:
+        if card_name(data) != "test_ledger_entry":
+            continue
+        r = rel(path, tree)
+        machine, run = data.get("machine"), data.get("run")
+        if machine not in machines:
+            report.fail(28, r, "the test ran on a computer tagged %r, which is no tag the person gave (contracts/seats.json "
+                               "machines)" % machine)
+        m = LEDGER_NAME_RE.match(os.path.basename(path))
+        if isinstance(machine, str) and isinstance(run, str) and (m is None or m.group(1) != machine + "-" + run.replace("/", "-")):
+            report.fail(28, r, "a ledger entry is named <machine>-<run, '/' as '-'>.json, here %s-%s.json" % (
+                machine, run.replace("/", "-")))
+        stages = [s.get("stage") for s in data.get("stages") or [] if isinstance(s, dict)]
+        at = (data.get("stopped") or {}).get("at")
+        if at is not None and at not in stages:
+            report.fail(28, r, "the test stopped at %r, a stage its list does not hold" % at)
+        problems = [p for p in data.get("problems") or [] if isinstance(p, dict)]
+        if problems and faults is None:
+            faults = _fault_ids(tree)
+        for p in problems:
+            if p.get("failure") not in faults:
+                report.fail(28, r, "it names failure line %r, which meta_agent/failures.jsonl does not hold; what a test "
+                                   "shows enters as a failure line first" % p.get("failure"))
+        brief = (data.get("tested") or {}).get("brief")
+        if isinstance(brief, str) and not os.path.isfile(os.path.join(tree, brief)):
+            report.fail(28, r, "the brief %s is not in the tree; a test's brief is committed" % brief)
+
+
+# ----------------------------------------------------------------------------
 # check 27: no Korean character in a file (the person, 2026-12-01, docs/ideas/20261201.md)
 # ----------------------------------------------------------------------------
 KOREAN_RE = re.compile("[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]")
@@ -2824,6 +2885,8 @@ def run_static(tree, c, report, checks, include_rejected=False):
         check26(cards, c, report, tree)
     if 27 in checks:
         check27(tree, report, include_rejected)
+    if 28 in checks:
+        check28(cards, c, report, tree)
     report.ran.update(ch for ch in checks if isinstance(ch, int))
     card_dirs = {os.path.dirname(p) for p, _ in cards}
     return len(cards), sum(len(v) for d, v in md_by_dir.items() if d in card_dirs), cards

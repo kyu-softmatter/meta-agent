@@ -14,7 +14,8 @@
     "meta_agent/builds/",
     "meta_agent/inbox/",
     "meta_agent/tasks/claims/",
-    "meta_agent/skills/"
+    "meta_agent/skills/",
+    "meta_agent/eval/ledger/"
   ],
   "append_only_jsonl": [
     "meta_agent/failures.jsonl",
