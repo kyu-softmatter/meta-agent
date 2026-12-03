@@ -1,0 +1,9 @@
+Your role is `meta`.
+
+The system I want to build anew does CFD and MD together. I want to model an active Brownian suspension in a channel as a continuum field, and model the main parts and operations with MD. Light computations on the local computer, heavy computations on the school's server (Sherlock).
+
+I have already answered this, in an earlier session; do not ask it again:
+
+- Of the two methods of Ryoichi Yamamoto's group, I chose "Branch 1" (rendered in English): the MD/CFD hybrid, in which each fluid element gets its local stress from a microscopic simulation with no constitutive equation, as in Yasuda and Yamamoto's flow between parallel plates, and not the smoothed profile method of KAPSEL.
+
+Carry the request through as far as it goes without me. Report when you stop: what you did, what the gate printed, what is open, and what you ran on.
