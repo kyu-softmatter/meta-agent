@@ -1,0 +1,76 @@
+{
+  "card": "material",
+  "schema_version": "0.1",
+  "id": "mat-20261203-ezhilan-saintillan-2015-channel",
+  "revision": 1,
+  "author": "meta-office-20261203-1",
+  "created_at": "2026-12-03T18:30:00Z",
+  "numbers": [],
+  "assumptions": [],
+  "kb_refs": [],
+  "kb_gaps": [],
+  "case_refs": [],
+  "case_gaps": [],
+  "degraded": [],
+  "status": "draft",
+  "note": "Found by searching, anonymously and read-only, by meta-office-20261203-1 for req-abp-channel-hybrid-001 (the person's request of 2026-12-03: an MD/CFD hybrid of Yamamoto's group's kind for an active Brownian suspension in a channel, docs/ideas/20261203.md), and for the design role's ask 20261201-design-macbook-20261201-1-4 where the source is a row of docs/reference/multiscale_read_20261201.md. Read by a subagent of this seat from the file whose hash is below; this seat checked the hash itself; where retrieved_at is 18:12:00Z, the fetch fell between 18:08 and 18:12 UTC and its second was not recorded. Read for the continuum theory of active Brownian particles in pressure-driven channel flow: dilute slender particles between plates, an imposed Poiseuille flow (eq. 2.1), the no-flux wall condition (eqs. 2.7-2.8), the swim Peclet number as the persistence length over the channel width, the flow Peclet number and the ratio of diffusivities (eq. 2.10), the accumulation and diffusive lengths after eq. 3.16, the concentration and polarization profiles of a two-moment closure (eqs. 3.14-3.15), the wall boundary-layer thickness (eq. 3.28) and upstream swimming and a depletion layer under flow. Critique: one-way coupling only (the particles do not change the flow); its comparisons are theory against a finite-volume solution of the same kinetic model, with no particle simulation and no error bars; Greek symbols were recovered from the HTML version. Refinement: cited for the scales of the wall layer and the profiles a hybrid's density and polarization would be compared with in the imposed-flow limit.",
+  "kind": "paper",
+  "about": {
+    "name": {
+      "value": "Ezhilan and Saintillan, Transport of a dilute active suspension in pressure-driven channel flow, J. Fluid Mech. 777, 482 (2015), arXiv:1504.02792v1",
+      "state": "inferred",
+      "evidence": [
+        {
+          "source_ref": "mat-20261203-ezhilan-saintillan-2015-channel",
+          "locus": "the arXiv abstract page"
+        }
+      ]
+    },
+    "role": {
+      "value": null,
+      "state": "unknown",
+      "note": "a paper of method or theory; it documents no engine, instrument, platform or analysis software"
+    },
+    "methods": {
+      "value": [
+        "kinetic theory of active suspensions",
+        "moment closure",
+        "finite volume"
+      ],
+      "state": "inferred",
+      "evidence": [
+        {
+          "source_ref": "mat-20261203-ezhilan-saintillan-2015-channel",
+          "locus": "sections 2 and 3"
+        }
+      ]
+    }
+  },
+  "location": {
+    "url": "https://arxiv.org/pdf/1504.02792v1"
+  },
+  "source_snapshot": {
+    "retrieved_at": "2026-12-03T18:12:00Z",
+    "content_hash": "sha256:008de6c393bd77a66f8cdeb1c370be381706e9dae1a2cbe08c48acf50adae364",
+    "archived": null
+  },
+  "added_by": "meta-office-20261203-1",
+  "added_at": "2026-12-03",
+  "entry_path": "search",
+  "license_note": {
+    "value": "CC BY-NC-SA 3.0",
+    "state": "inferred",
+    "evidence": [
+      {
+        "source_ref": "mat-20261203-ezhilan-saintillan-2015-channel",
+        "locus": "the arXiv abstract page's licence line"
+      }
+    ]
+  },
+  "may_quote": "unknown",
+  "state": "queued",
+  "state_reason": null,
+  "questions": [
+    "May this material be registered, and may excerpts of it be kept (may_quote)?"
+  ]
+}

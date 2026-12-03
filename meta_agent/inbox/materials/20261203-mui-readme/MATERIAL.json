@@ -1,0 +1,79 @@
+{
+  "card": "material",
+  "schema_version": "0.1",
+  "id": "mat-20261203-mui-readme",
+  "revision": 1,
+  "author": "meta-office-20261203-1",
+  "created_at": "2026-12-03T18:30:00Z",
+  "numbers": [],
+  "assumptions": [],
+  "kb_refs": [],
+  "kb_gaps": [],
+  "case_refs": [],
+  "case_gaps": [],
+  "degraded": [],
+  "status": "draft",
+  "note": "Found by searching, anonymously and read-only, by meta-office-20261203-1 for req-abp-channel-hybrid-001 (the person's request of 2026-12-03: an MD/CFD hybrid of Yamamoto's group's kind for an active Brownian suspension in a channel, docs/ideas/20261203.md), and for the design role's ask 20261201-design-macbook-20261201-1-4 where the source is a row of docs/reference/multiscale_read_20261201.md. Read by a subagent of this seat from the file whose hash is below; this seat checked the hash itself; where retrieved_at is 18:12:00Z, the fetch fell between 18:08 and 18:12 UTC and its second was not recorded. Read to see whether it carries a micro cell under a local flow returning a stress. A header-only C++ library with C, Fortran and Python wrappers, needing an MPI that supports the MPMD paradigm (a TCP communicator is also in the source); solvers push and fetch values at points through spatial and temporal samplers; no engine adapters in the tree, none naming HOOMD-blue. Critique: its documentation beyond the README was not read. Refinement: it is a transport layer; the strain-rate-in, stress-out exchange, the map from a fluid element to its micro cell and the HOOMD-blue side would be a coupler written by its user.",
+  "kind": "repo",
+  "about": {
+    "name": {
+      "value": "MUI, the multiscale universal interface, README at commit b130c7a12aa8e7ac8d54e9188c4836342daed263",
+      "state": "inferred",
+      "evidence": [
+        {
+          "source_ref": "mat-20261203-mui-readme",
+          "locus": "the repository MxUI/MUI, README.md at that commit"
+        }
+      ]
+    },
+    "role": {
+      "value": "platform",
+      "state": "inferred",
+      "evidence": [
+        {
+          "source_ref": "mat-20261203-mui-readme",
+          "locus": "what the source documents"
+        }
+      ]
+    },
+    "methods": {
+      "value": [
+        "generic point-data exchange between solvers"
+      ],
+      "state": "inferred",
+      "evidence": [
+        {
+          "source_ref": "mat-20261203-mui-readme",
+          "locus": "README.md"
+        }
+      ]
+    }
+  },
+  "location": {
+    "url": "https://raw.githubusercontent.com/MxUI/MUI/b130c7a12aa8e7ac8d54e9188c4836342daed263/README.md"
+  },
+  "source_snapshot": {
+    "retrieved_at": "2026-12-03T18:16:52Z",
+    "content_hash": "sha256:b350d50b89e1fff7a40eda959f07e602783172c34acc9d0e32f0018dc3e9598a",
+    "archived": null
+  },
+  "added_by": "meta-office-20261203-1",
+  "added_at": "2026-12-03",
+  "entry_path": "search",
+  "license_note": {
+    "value": "dual-licensed, GPL-3.0 or Apache-2.0",
+    "state": "inferred",
+    "evidence": [
+      {
+        "source_ref": "mat-20261203-mui-readme",
+        "locus": "README.md, section Licensing"
+      }
+    ]
+  },
+  "may_quote": "unknown",
+  "state": "queued",
+  "state_reason": null,
+  "questions": [
+    "May this material be registered, and may excerpts of it be kept (may_quote)?"
+  ]
+}

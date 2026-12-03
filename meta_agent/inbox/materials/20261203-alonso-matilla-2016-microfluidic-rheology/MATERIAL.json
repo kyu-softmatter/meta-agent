@@ -1,0 +1,70 @@
+{
+  "card": "material",
+  "schema_version": "0.1",
+  "id": "mat-20261203-alonso-matilla-2016-microfluidic-rheology",
+  "revision": 1,
+  "author": "meta-office-20261203-1",
+  "created_at": "2026-12-03T18:30:00Z",
+  "numbers": [],
+  "assumptions": [],
+  "kb_refs": [],
+  "kb_gaps": [],
+  "case_refs": [],
+  "case_gaps": [],
+  "degraded": [],
+  "status": "draft",
+  "note": "Found by searching, anonymously and read-only, by meta-office-20261203-1 for req-abp-channel-hybrid-001 (the person's request of 2026-12-03: an MD/CFD hybrid of Yamamoto's group's kind for an active Brownian suspension in a channel, docs/ideas/20261203.md), and for the design role's ask 20261201-design-macbook-20261201-1-4 where the source is a row of docs/reference/multiscale_read_20261201.md. Read by a subagent of this seat from the file whose hash is below; this seat checked the hash itself; where retrieved_at is 18:12:00Z, the fetch fell between 18:08 and 18:12 UTC and its second was not recorded. Read for the only two-way coupled continuum theory of an active suspension in channel flow found: the particle extra stress as an active, a Brownian and a flow-induced part (eqs. 9-11), the disturbance flow it drives (eq. 13), the local and relative viscosities (eqs. 14-18), and the swim, flow and diffusivity groups (eq. 21). Critique: slender particles with a stresslet, which is the hydrodynamic active stress, not the swim stress of ABPs without hydrodynamics; its result figures were not read in full; no particle-simulation comparison and no uncertainty statement. Refinement: cited for what a two-way coupled flow of an active suspension looks like in theory, and for the distinction between the active stresslet and the swim stress, which the person's request (both the local stress and the swim stress) needs settled.",
+  "kind": "paper",
+  "about": {
+    "name": {
+      "value": "Alonso-Matilla, Ezhilan and Saintillan, Microfluidic rheology of active particle suspensions: Kinetic theory, Biomicrofluidics 10, 043505 (2016)",
+      "state": "inferred",
+      "evidence": [
+        {
+          "source_ref": "mat-20261203-alonso-matilla-2016-microfluidic-rheology",
+          "locus": "the PubMed Central page's header"
+        }
+      ]
+    },
+    "role": {
+      "value": null,
+      "state": "unknown",
+      "note": "a paper of method or theory; it documents no engine, instrument, platform or analysis software"
+    },
+    "methods": {
+      "value": [
+        "kinetic theory of active suspensions",
+        "two-way coupled channel flow"
+      ],
+      "state": "inferred",
+      "evidence": [
+        {
+          "source_ref": "mat-20261203-alonso-matilla-2016-microfluidic-rheology",
+          "locus": "sections II and III"
+        }
+      ]
+    }
+  },
+  "location": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4912559/"
+  },
+  "source_snapshot": {
+    "retrieved_at": "2026-12-03T18:12:00Z",
+    "content_hash": "sha256:9e2ab0150374b66629bff0ce9cb6b9d798bbe9016b9e8220f4fc1ea26ff0ed14",
+    "archived": null
+  },
+  "added_by": "meta-office-20261203-1",
+  "added_at": "2026-12-03",
+  "entry_path": "search",
+  "license_note": {
+    "value": null,
+    "state": "unknown",
+    "note": "the page shows only the authors' copyright; no open licence confirmed"
+  },
+  "may_quote": "unknown",
+  "state": "queued",
+  "state_reason": null,
+  "questions": [
+    "May this material be registered, and may excerpts of it be kept (may_quote)?"
+  ]
+}

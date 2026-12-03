@@ -1,0 +1,79 @@
+{
+  "card": "material",
+  "schema_version": "0.1",
+  "id": "mat-20261203-mamico-readme",
+  "revision": 1,
+  "author": "meta-office-20261203-1",
+  "created_at": "2026-12-03T18:30:00Z",
+  "numbers": [],
+  "assumptions": [],
+  "kb_refs": [],
+  "kb_gaps": [],
+  "case_refs": [],
+  "case_gaps": [],
+  "degraded": [],
+  "status": "draft",
+  "note": "Found by searching, anonymously and read-only, by meta-office-20261203-1 for req-abp-channel-hybrid-001 (the person's request of 2026-12-03: an MD/CFD hybrid of Yamamoto's group's kind for an active Brownian suspension in a channel, docs/ideas/20261203.md), and for the design role's ask 20261201-design-macbook-20261201-1-4 where the source is a row of docs/reference/multiscale_read_20261201.md. Read by a subagent of this seat from the file whose hash is below; this seat checked the hash itself; where retrieved_at is 18:12:00Z, the fetch fell between 18:08 and 18:12 UTC and its second was not recorded. Read to see whether it carries a micro cell under a local flow returning a stress. The README lists ls1-MarDyn and LAMMPS as MD libraries (with ESPResSo and SimpleMD adapters in coupling/interface/impl/), OpenFOAM and preCICE on the flow side, a Linux system, MPI optional and GPU through Kokkos; the repository's tree has no path naming HOOMD-blue and none naming Brownian or active particles. Its coupling is an MD domain inside the continuum domain with a ghost layer and boundary exchange (the wiki's domain page; coupling/VelocityGradientRelaxation.h relaxes MD velocities in a boundary strip). Critique: the coupling source and the papers were not read in full. Refinement: as read, it does not carry the hybrid's kind (many periodic cells each given a strain rate and returning a stress); a HOOMD-blue adapter and that exchange would have to be written.",
+  "kind": "repo",
+  "about": {
+    "name": {
+      "value": "MaMiCo, the macro-micro coupling tool, README at commit 84aa9f24cb3a280fb2017e5586200bd358d6a740",
+      "state": "inferred",
+      "evidence": [
+        {
+          "source_ref": "mat-20261203-mamico-readme",
+          "locus": "the repository HSU-HPC/MaMiCo, README.md at that commit"
+        }
+      ]
+    },
+    "role": {
+      "value": "platform",
+      "state": "inferred",
+      "evidence": [
+        {
+          "source_ref": "mat-20261203-mamico-readme",
+          "locus": "what the source documents"
+        }
+      ]
+    },
+    "methods": {
+      "value": [
+        "molecular-continuum coupling by domain decomposition"
+      ],
+      "state": "inferred",
+      "evidence": [
+        {
+          "source_ref": "mat-20261203-mamico-readme",
+          "locus": "README.md and the repository's wiki pages on the domain and its scenarios"
+        }
+      ]
+    }
+  },
+  "location": {
+    "url": "https://raw.githubusercontent.com/HSU-HPC/MaMiCo/84aa9f24cb3a280fb2017e5586200bd358d6a740/README.md"
+  },
+  "source_snapshot": {
+    "retrieved_at": "2026-12-03T18:16:52Z",
+    "content_hash": "sha256:f8ffcb32bbbbf3f144242c2af263df4608d34948300368d37db9992cff2ff78c",
+    "archived": null
+  },
+  "added_by": "meta-office-20261203-1",
+  "added_at": "2026-12-03",
+  "entry_path": "search",
+  "license_note": {
+    "value": "BSD-3-Clause",
+    "state": "inferred",
+    "evidence": [
+      {
+        "source_ref": "mat-20261203-mamico-readme",
+        "locus": "LICENSE.txt at the same commit, as the GitHub API reports it"
+      }
+    ]
+  },
+  "may_quote": "unknown",
+  "state": "queued",
+  "state_reason": null,
+  "questions": [
+    "May this material be registered, and may excerpts of it be kept (may_quote)?"
+  ]
+}

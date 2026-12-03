@@ -1,0 +1,76 @@
+{
+  "card": "material",
+  "schema_version": "0.1",
+  "id": "mat-20261203-yasuda-yamamoto-2010-parallel-plates",
+  "revision": 1,
+  "author": "meta-office-20261203-1",
+  "created_at": "2026-12-03T18:30:00Z",
+  "numbers": [],
+  "assumptions": [],
+  "kb_refs": [],
+  "kb_gaps": [],
+  "case_refs": [],
+  "case_gaps": [],
+  "degraded": [],
+  "status": "draft",
+  "note": "Found by searching, anonymously and read-only, by meta-office-20261203-1 for req-abp-channel-hybrid-001 (the person's request of 2026-12-03: an MD/CFD hybrid of Yamamoto's group's kind for an active Brownian suspension in a channel, docs/ideas/20261203.md), and for the design role's ask 20261201-design-macbook-20261201-1-4 where the source is a row of docs/reference/multiscale_read_20261201.md. Read by a subagent of this seat from the file whose hash is below; this seat checked the hash itself; where retrieved_at is 18:12:00Z, the fetch fell between 18:08 and 18:12 UTC and its second was not recorded. Read in full (v1, the only version) for the method the person chose (Branch 1). The macroscopic flow is one-dimensional across the gap between two plates, its momentum balance taking the local shear stress (eq. 3, a uniform pressure gradient added for pressure-driven flow); no constitutive equation is used (eqs. 4-5). One three-dimensional MD cell of bead-spring chains sits at each mesh node, is driven by the SLLOD equations with a Gaussian thermostat at the local shear rate, held constant over one CFD step (text after eq. 11), and returns the time average of its microscopic stress over that step (eqs. 10-11); the final configuration of each cell starts its next step, so the memory stays in the cells; local equilibrium is said not to be assumed (section II, after eq. 10). Test problems: creep and recovery (section III A, Fig. 2), pressure-driven flow (section III B, Table I, Figs. 4-6, Table II), oscillating plates (section III C, Table III, Figs. 7-11). The noise of the local stress is measured (eq. 16, Fig. 3), not filtered. Critique: no result carries an error bar; the comparisons are with a Newtonian profile, a fitted Jeffreys model and separate small-strain runs, not with a full MD reference; no code is named or offered; nothing on active particles; the text layer lost Greek symbols, so a symbol read must be checked on the page image before it enters a value. Refinement: cited for the method and for the pressure-driven flow between plates as the example to follow (the person, 2026-12-03, at intake: follow the paper; find an example and do it).",
+  "kind": "paper",
+  "about": {
+    "name": {
+      "value": "Yasuda and Yamamoto, Multiscale modeling and simulation for polymer melt flows between parallel plates, Phys. Rev. E 81, 036308 (2010), arXiv:0909.2466v1",
+      "state": "inferred",
+      "evidence": [
+        {
+          "source_ref": "mat-20261203-yasuda-yamamoto-2010-parallel-plates",
+          "locus": "the arXiv abstract page and the preprint's title page"
+        }
+      ]
+    },
+    "role": {
+      "value": null,
+      "state": "unknown",
+      "note": "a paper of method or theory; it documents no engine, instrument, platform or analysis software"
+    },
+    "methods": {
+      "value": [
+        "MD/CFD hybrid with no constitutive equation",
+        "non-equilibrium molecular dynamics (SLLOD)",
+        "finite volume"
+      ],
+      "state": "inferred",
+      "evidence": [
+        {
+          "source_ref": "mat-20261203-yasuda-yamamoto-2010-parallel-plates",
+          "locus": "sections II and III"
+        }
+      ]
+    }
+  },
+  "location": {
+    "url": "https://arxiv.org/pdf/0909.2466v1"
+  },
+  "source_snapshot": {
+    "retrieved_at": "2026-12-03T18:08:49Z",
+    "content_hash": "sha256:935c0d575b521a291d1bd3abcebf580a4848ef3c6942473ef622e7ce67f88d6d",
+    "archived": null
+  },
+  "added_by": "meta-office-20261203-1",
+  "added_at": "2026-12-03",
+  "entry_path": "search",
+  "license_note": {
+    "value": "arXiv.org perpetual, non-exclusive license to distribute 1.0",
+    "state": "inferred",
+    "evidence": [
+      {
+        "source_ref": "mat-20261203-yasuda-yamamoto-2010-parallel-plates",
+        "locus": "the arXiv abstract page's 'view license' link, to arxiv.org/licenses/nonexclusive-distrib/1.0/ (Rights to this article)"
+      }
+    ]
+  },
+  "may_quote": "unknown",
+  "state": "queued",
+  "state_reason": null,
+  "questions": [
+    "May this material be registered, and may excerpts of it be kept (may_quote)?"
+  ]
+}

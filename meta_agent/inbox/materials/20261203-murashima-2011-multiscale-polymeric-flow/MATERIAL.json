@@ -1,0 +1,77 @@
+{
+  "card": "material",
+  "schema_version": "0.1",
+  "id": "mat-20261203-murashima-2011-multiscale-polymeric-flow",
+  "revision": 1,
+  "author": "meta-office-20261203-1",
+  "created_at": "2026-12-03T18:30:00Z",
+  "numbers": [],
+  "assumptions": [],
+  "kb_refs": [],
+  "kb_gaps": [],
+  "case_refs": [],
+  "case_gaps": [],
+  "degraded": [],
+  "status": "draft",
+  "note": "Found by searching, anonymously and read-only, by meta-office-20261203-1 for req-abp-channel-hybrid-001 (the person's request of 2026-12-03: an MD/CFD hybrid of Yamamoto's group's kind for an active Brownian suspension in a channel, docs/ideas/20261203.md), and for the design role's ask 20261201-design-macbook-20261201-1-4 where the source is a row of docs/reference/multiscale_read_20261201.md. Read by a subagent of this seat from the file whose hash is below; this seat checked the hash itself; where retrieved_at is 18:12:00Z, the fetch fell between 18:08 and 18:12 UTC and its second was not recorded. Read in full (v1) for the three levels of the method and when each holds. (a) Simple fluids, section II: two-dimensional Navier-Stokes on a staggered grid with a three-dimensional Lees-Edwards MD cell per node; the strain-rate tensor is rotated so that simple shear represents it (eqs. 11-15); local equilibrium holds because the stress relaxation time is much shorter than the flow's time scale (p. 4); the noise of the returned stress scales with the cell's volume and sampling time (eqs. 20-22). (b) One-dimensional flows of polymeric liquids, section III: MD cells fixed at the mesh nodes carry the chains' memory from step to step; needed when the stress relaxation time exceeds the flow's characteristic time, valid while the flow is uniform along its direction (pp. 9-10). (c) General two- or three-dimensional flows, section IV: Lagrangian fluid elements each carrying a slip-link simulator, needed when the relaxation time exceeds the transit time across a fluid element (p. 14). Critique: no quantitative threshold for much larger or much smaller is given; no error bars; no code named or offered; nothing on active particles (the introduction and summary say only that the idea may apply to other soft matter). Refinement: cited for which level a request falls in, by the paper's own criteria (relaxation time against the flow's time and the transit time; uniformity along the flow).",
+  "kind": "paper",
+  "about": {
+    "name": {
+      "value": "Murashima, Taniguchi, Yamamoto and Yasuda, Multiscale Simulations for Polymeric Flow, arXiv:1101.1211v1 (2011)",
+      "state": "inferred",
+      "evidence": [
+        {
+          "source_ref": "mat-20261203-murashima-2011-multiscale-polymeric-flow",
+          "locus": "the arXiv abstract page and the preprint's header"
+        }
+      ]
+    },
+    "role": {
+      "value": null,
+      "state": "unknown",
+      "note": "a paper of method or theory; it documents no engine, instrument, platform or analysis software"
+    },
+    "methods": {
+      "value": [
+        "MD/CFD hybrid with no constitutive equation",
+        "non-equilibrium molecular dynamics",
+        "Lagrangian particle CFD",
+        "slip-link model"
+      ],
+      "state": "inferred",
+      "evidence": [
+        {
+          "source_ref": "mat-20261203-murashima-2011-multiscale-polymeric-flow",
+          "locus": "Fig. 1 and sections II to IV"
+        }
+      ]
+    }
+  },
+  "location": {
+    "url": "https://arxiv.org/pdf/1101.1211v1"
+  },
+  "source_snapshot": {
+    "retrieved_at": "2026-12-03T18:08:51Z",
+    "content_hash": "sha256:70b64dec483107e0bbda5061f9ab4696459dc4798a881b53e42d3ba41a735689",
+    "archived": null
+  },
+  "added_by": "meta-office-20261203-1",
+  "added_at": "2026-12-03",
+  "entry_path": "search",
+  "license_note": {
+    "value": "arXiv.org perpetual, non-exclusive license to distribute 1.0",
+    "state": "inferred",
+    "evidence": [
+      {
+        "source_ref": "mat-20261203-murashima-2011-multiscale-polymeric-flow",
+        "locus": "the arXiv abstract page's 'view license' link, to arxiv.org/licenses/nonexclusive-distrib/1.0/ (Rights to this article)"
+      }
+    ]
+  },
+  "may_quote": "unknown",
+  "state": "queued",
+  "state_reason": null,
+  "questions": [
+    "May this material be registered, and may excerpts of it be kept (may_quote)?"
+  ]
+}
