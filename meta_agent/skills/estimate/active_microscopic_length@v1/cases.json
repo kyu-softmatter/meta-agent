@@ -1,0 +1,32 @@
+[
+  {
+    "name": "two diffusivities in reduced units",
+    "inputs": {
+      "translational_diffusivity": 3.0,
+      "rotational_diffusivity": 0.75
+    },
+    "expect": {
+      "microscopic_length": 2.0
+    },
+    "tolerance": {
+      "rel": 1e-12
+    },
+    "worked": "delta = sqrt(3 / 0.75) = sqrt(4) = 2",
+    "system": "an active particle in a coarse-grained MD model"
+  },
+  {
+    "name": "a Brownian sphere in a Newtonian solvent, kB T = eta = a = 1 (the source's own value, delta = sqrt(4/3) a)",
+    "inputs": {
+      "translational_diffusivity": 0.05305164769729845,
+      "rotational_diffusivity": 0.039788735772973836
+    },
+    "expect": {
+      "microscopic_length": 1.1547005383792515
+    },
+    "tolerance": {
+      "rel": 1e-12
+    },
+    "worked": "D_T = 1 / (6 pi) = 0.0530516; D_R = 1 / (8 pi) = 0.0397887; delta = sqrt((1/(6 pi)) / (1/(8 pi))) = sqrt(4/3) = 1.1547005",
+    "system": "a colloidal sphere swimming in water"
+  }
+]

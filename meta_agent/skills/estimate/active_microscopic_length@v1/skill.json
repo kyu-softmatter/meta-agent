@@ -1,0 +1,47 @@
+{
+  "schema_version": "0.1",
+  "version": 1,
+  "kind": "estimate",
+  "side_effect": "none",
+  "status": "usable",
+  "entry": {
+    "script": "scripts/estimate.py",
+    "function": "estimate"
+  },
+  "cases": "cases.json",
+  "id": "active_microscopic_length",
+  "summary": "the microscopic length of an active Brownian particle, the length over which its translational diffusion and its reorientation balance, from its two diffusivities, in an engine's own units",
+  "applies_to": {
+    "parameters": [
+      "translational_diffusivity",
+      "rotational_diffusivity",
+      "micro_cell_size"
+    ],
+    "engines": []
+  },
+  "inputs": [
+    {
+      "name": "translational_diffusivity",
+      "unit": "engine_diffusivity",
+      "meaning": "D_T, the particle's translational Brownian diffusivity"
+    },
+    {
+      "name": "rotational_diffusivity",
+      "unit": "1/engine_time",
+      "meaning": "D_R, the rotational diffusivity of its orientation"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "microscopic_length",
+      "unit": "engine_length",
+      "meaning": "delta = sqrt(D_T tau_R) = sqrt(D_T / D_R)"
+    }
+  ],
+  "validity": "the microscopic length as Yan and Brady define it; it sets how fast the concentration and the polar order vary near a boundary, not the size of the particle, though for a Brownian sphere in a Newtonian solvent the two are tied (the second case)",
+  "source": {
+    "citation": "Yan and Brady, The force on a body in active matter, J. Fluid Mech. 785, R1 (2015), arXiv:1510.07731v1 (read 2026-12-03 from https://arxiv.org/pdf/1510.07731v1 and its HTML rendering https://arxiv.org/html/1510.07731; mat-20261203-yan-brady-2015-force-on-a-body)",
+    "locus": "section 2: delta = sqrt(D_T tau_R) = sqrt(D_T / D_R), and for a sphere of radius a with zeta = 6 pi eta a, D_T = kB T / zeta and D_R = kB T / (8 pi eta a^3), delta = sqrt(4/3) a"
+  },
+  "note": "Written for req-abp-channel-hybrid-001 (S4). The second worked case is the source's own value, delta = sqrt(4/3) a for a Brownian sphere, taken in units where kB T, eta and a are one; the first is worked by hand."
+}

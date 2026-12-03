@@ -526,8 +526,30 @@ def waiting(intake):
     return [q for q in intake.get("questions_for_the_person") or [] if isinstance(q, dict) and not q.get("answer")]
 
 
-def answer(req_dir, rid, n, verbatim, date, seat, gloss=None, recorded_in=None, now=None):
-    """The person's words to question n, as the next revision of the request's intake."""
+MULTISCALE_KINDS = ("handover", "coupling_tool", "ensemble_toolkit")
+
+
+def names_kind(verbatim, kind):
+    """Whether the person's words name the kind themselves: its identifier, or the identifier's words with a
+    space or a hyphen for the underscore ('coupling tool', 'hand-over'). A kind is never read into words that
+    do not name it (tasks/037; check 26)."""
+    said = verbatim.lower()
+    words = kind.replace("_", " ")
+    forms = {kind, words, words.replace(" ", "-")}
+    if kind == "handover":
+        forms |= {"hand-over", "hand over"}
+    return any(f in said for f in forms)
+
+
+def answer(req_dir, rid, n, verbatim, date, seat, gloss=None, recorded_in=None, now=None, kind=None, engines=None):
+    """The person's words to question n, as the next revision of the request's intake.
+
+    Where question n is the one the intake's `multiscale` asks (tasks/037), the answer and the kind are written
+    in the same revision, so that no revision reads an answered question beside the kind `unknown`: the kind is
+    given with `kind`, must be one the person's words name, and `multiscale.words` carries the same words as
+    the question's answer, as check 26 reads them; a coupling tool's or a toolkit's `engines` (the engines behind
+    it, by name) may be given with it, as the schema asks of those kinds. Words that name no kind are not an
+    answer to that question; the kind stays `unknown` and the question waits."""
     rev, path = latest(req_dir)
     if path is None:
         raise Refused("no intake in %s" % req_dir)
@@ -538,11 +560,36 @@ def answer(req_dir, rid, n, verbatim, date, seat, gloss=None, recorded_in=None, 
         raise Refused("the intake asks no question %r; it asks %s" % (n, [q.get("n") for q in questions] or "none"))
     if hit[0].get("answer"):
         raise Refused("question %d has its answer already; an answer is not written over" % n)
+    ms = prior.get("multiscale") if isinstance(prior.get("multiscale"), dict) else None
+    asks_kind = ms is not None and ms.get("asked") == n
+    if engines and not asks_kind:
+        raise Refused("engines are written only with the answer to the question the intake's multiscale asks")
+    if kind is not None and not asks_kind:
+        raise Refused("question %d is not the one the intake's multiscale asks (%s); a kind is written only with "
+                      "the answer to that question" % (n, ms.get("asked") if ms else "the intake has no multiscale"))
+    if asks_kind:
+        if kind is None:
+            raise Refused("question %d asks the kind of multiscale work: give the kind the person's words name "
+                          "(--kind %s); words that name none are not its answer, and the kind stays unknown"
+                          % (n, " | ".join(MULTISCALE_KINDS)))
+        if kind not in MULTISCALE_KINDS:
+            raise Refused("%r is not a kind of multiscale work; the kinds are %s" % (kind, ", ".join(MULTISCALE_KINDS)))
+        if not names_kind(verbatim, kind):
+            raise Refused("the person's words %r do not name the kind %r; a kind is never inferred" % (verbatim, kind))
     said = {"verbatim": verbatim, "date": date}
     if gloss:
         said["gloss"] = gloss
     if recorded_in:
         said["recorded_in"] = recorded_in
     hit[0]["answer"] = said
-    return write(req_dir, rid, {"questions_for_the_person": questions}, seat, now,
-                 note="the person's answer to question %d, in the person's words" % n)
+    draft = {"questions_for_the_person": questions}
+    note = "the person's answer to question %d, in the person's words" % n
+    if asks_kind:
+        new_ms = json.loads(json.dumps(ms))
+        new_ms["kind"] = kind
+        new_ms["words"] = dict(said)
+        if engines:
+            new_ms["engines"] = list(engines)
+        draft["multiscale"] = new_ms
+        note += ", and the kind of multiscale work it names, %s" % kind
+    return write(req_dir, rid, draft, seat, now, note=note)

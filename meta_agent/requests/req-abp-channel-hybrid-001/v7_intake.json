@@ -1,0 +1,249 @@
+{
+  "card": "intake",
+  "schema_version": "0.1",
+  "id": "intake-abp-channel-hybrid-001",
+  "rid": "req-abp-channel-hybrid-001",
+  "revision": 7,
+  "supersedes": "intake-abp-channel-hybrid-001",
+  "author": "meta-office-20261203-1",
+  "created_at": "2026-12-03T19:33:17Z",
+  "numbers": [],
+  "degraded": [],
+  "status": "draft",
+  "stage": "reading",
+  "revision_note": "questions 6 and 7 asked of the person on 2026-12-03, and the person's further words of that day in notes",
+  "agent_name": "abp-channel-hybrid",
+  "requested_by": "human",
+  "request_source": "the person's prompt of 2026-12-03 to meta-office-20261203-1 on the office computer, carrying in English renderings the words the person said in Korean on 2026-12-03 on the macbook to a session that only planned and wrote nothing (recorded by the design role in docs/ideas/20261203.md); the person's answers to this seat's questions at intake the same day",
+  "persons_words": {
+    "verbatim": "(rendered in English) The system I want to build anew does CFD and MD together. I want to model an active Brownian suspension in a channel as a continuum field, and model the main parts and operations with MD. Light computations on the local computer, heavy computations on the school's server (Sherlock). / Asked whether we could first follow the methodology of Ryoichi Yamamoto's group, and which of its two methods (the MD/CFD hybrid, in which each fluid element gets its local stress from a microscopic simulation with no constitutive equation, as in Yasuda and Yamamoto's flow between parallel plates; or the smoothed profile method of KAPSEL): \"Branch 1\", the MD/CFD hybrid.",
+    "gloss": "The words were said in Korean and reached this computer only as the person's own English renderings in their prompt; the repository holds no Korean (check 27).",
+    "with": "no link or file; the person named Yasuda and Yamamoto, Phys. Rev. E 2010 (arXiv:0909.2466) and Murashima, Taniguchi, Yamamoto, Yasuda (arXiv:1101.1211) in the same prompt as papers to read",
+    "date": "2026-12-03"
+  },
+  "paragraph": "An agent that runs, in words, the MD/CFD hybrid of Yamamoto's group for a suspension of active Brownian particles in a channel: the flow across the channel is a continuum field whose momentum equation takes, at each fluid element and each macroscopic step, the local stress that a small particle simulation of the active suspension returns under that element's local strain rate, with no constitutive equation; the particle stress feeds back into the flow. Asked for a channel flow of an active suspension on settings the person gives, it starts the coupled run through a coupling tool, light runs on this computer and heavy runs on a remote server once that way exists, and reports the velocity profile, the particles' density and polarization profiles, the local stress and the swim stress, each computed by a library skill or read from the engine.",
+  "reading": {
+    "taken": "the MD/CFD hybrid of Yasuda and Yamamoto, with the macroscopic flow and the micro cells as that paper sets them (the person: follow the paper), coupled both ways",
+    "why": "the person chose Branch 1 (the MD/CFD hybrid) and, at intake, follow the paper for the dimensions and two-way for the coupling",
+    "other_readings": [
+      "the smoothed profile method of KAPSEL, which the person did not choose",
+      "a continuum theory of active Brownian particles solved alone, with no particle simulation, which the person did not ask for",
+      "MD in a region beside the walls and CFD in the bulk, exchanging fluxes across an overlap (domain decomposition), which is not Yamamoto's method"
+    ]
+  },
+  "science_task": "the velocity profile, the density and polarization profiles, the local stress and the swim stress of a suspension of active Brownian particles in pressure-driven channel flow, from a hybrid in which each fluid element's stress comes from a particle simulation under its local strain rate, compared with a published result",
+  "tool": {
+    "name": "an MD/CFD coupling tool that hands each fluid element's strain rate to a particle simulation and returns its stress; none found yet",
+    "kind": "engine",
+    "registry_id": null,
+    "material_refs": [],
+    "documentation": "not found; see tool_reading and held"
+  },
+  "methods": [
+    "md",
+    "bd_cg",
+    "cfd"
+  ],
+  "executes": "engine",
+  "must_not": [
+    "integrate engines or write a coupler: the Meta-Agent never integrates engines, and a built agent drives a coupling tool that exists",
+    "invent a number, or choose a setting, a scale or a tolerance",
+    "infer the kind of multiscale work",
+    "place or run anything on a remote server before the way to reach one is designed and the person says so",
+    "ask for, store or type a password or a two-factor code",
+    "touch an instrument",
+    "convert a unit by hand",
+    "compute again a value the engine itself reports"
+  ],
+  "knowledge_needs": [
+    "the MD/CFD hybrid of Yasuda and Yamamoto: what the flow hands each micro cell, what each cell returns, how the two are stepped, and when local equilibrium may or may not be assumed",
+    "the continuum theory of active Brownian particles in channel flow: the density and polarization profiles and the accumulation layer at the walls",
+    "the swim stress and how it is computed from a particle simulation",
+    "whether a coupling tool exists that carries a micro cell under a local flow returning a stress, for active Brownian particles, and under what licence",
+    "what HOOMD-blue offers for active Brownian particles under an imposed shear",
+    "the scales of the system: the micro cell, the persistence length, the channel width and the wall layer, each from a library skill"
+  ],
+  "parameter_scope": [
+    "channel_width",
+    "pressure_gradient",
+    "swim_speed",
+    "rotational_diffusivity",
+    "translational_diffusivity",
+    "particle_density",
+    "micro_cell_size",
+    "macro_mesh_size",
+    "macro_time_step",
+    "micro_sampling_time",
+    "micro_time_step"
+  ],
+  "destination": "undecided; light runs on this computer (Windows with WSL), heavy runs on the person's university cluster once the way to reach it is designed; the bundle stops at meta_agent/builds/ until the person moves it",
+  "priorities": [
+    "the stress of each fluid element comes from the particle simulation, never from a constitutive equation the agent chose",
+    "every value reported is a library skill's output on a run's record, or read from the engine",
+    "nothing is built for a coupling tool that does not exist; the request waits on it"
+  ],
+  "lab_profile_ref": "lab-kyu-softmatter",
+  "gui_choice": "undecided",
+  "analysis_permission": null,
+  "tool_reading": [
+    {
+      "claim": "In the WSL distribution of this computer, HOOMD-blue is installed into the base Anaconda environment from a source build of the release tag recorded in values_read; its version module reports gpu_enabled False, and the build's CMake cache sets ENABLE_GPU OFF, ENABLE_MPI OFF, BUILD_MD ON and BUILD_MPCD ON",
+      "kind": "observed",
+      "basis": "source",
+      "loci": [
+        "WSL Ubuntu: ~/anaconda3/lib/python3.10/site-packages/hoomd/__init__.py and hoomd.version, read 2026-12-03",
+        "WSL Ubuntu: ~/build/hoomd/CMakeCache.txt",
+        "WSL Ubuntu: ~/hoomd-blue, git describe --tags"
+      ],
+      "capability": "execution",
+      "limitations": "read and not run; a GPU run needs a GPU build of HOOMD-blue and a CUDA toolkit, neither found"
+    },
+    {
+      "claim": "The HOOMD-blue source on this computer has an active force (hoomd.md.force.Active), an updater of the active particles' rotational diffusion (hoomd.md.update.ActiveRotationalDiffusion) and Brownian and overdamped integration methods (hoomd.md.methods.Brownian, OverdampedViscous), each with a GPU implementation in the source",
+      "kind": "observed",
+      "basis": "source",
+      "loci": [
+        "WSL Ubuntu: ~/hoomd-blue/hoomd/md/force.py class Active",
+        "~/hoomd-blue/hoomd/md/update.py class ActiveRotationalDiffusion",
+        "~/hoomd-blue/hoomd/md/methods/methods.py classes Brownian and OverdampedViscous",
+        "~/hoomd-blue/hoomd/md/ActiveForceComputeGPU.cu"
+      ],
+      "capability": "operation"
+    },
+    {
+      "claim": "Whether this HOOMD-blue release can hold a periodic cell under a steady imposed shear (Lees-Edwards or SLLOD), as the hybrid's micro cell needs, is not settled: no Lees-Edwards or SLLOD was found in its Python source; hoomd.update.BoxResize interpolates the box tilt between two boxes by a variant, which is not shown to give a steady shear",
+      "kind": "unknown",
+      "basis": "source",
+      "loci": [
+        "WSL Ubuntu: grep for lees and sllod in ~/hoomd-blue/hoomd, no match",
+        "~/hoomd-blue/hoomd/update/box_resize.py docstring"
+      ],
+      "capability": "operation",
+      "gap_reason": "not_read",
+      "requires": "HOOMD-blue's documentation of a later release showing a steady imposed shear of a periodic cell, or a coupling tool's own micro solver that does it"
+    },
+    {
+      "claim": "No CFD engine was found on this computer: no OpenFOAM, no LAMMPS, no MPI and no CUDA toolkit in the WSL distribution, and no hoomd package in the native Windows environments",
+      "kind": "observed",
+      "basis": "source",
+      "loci": [
+        "WSL Ubuntu: dpkg -l, which simpleFoam lmp mpirun nvcc, /opt and /usr/lib/openfoam",
+        "Windows: anaconda3/envs/hoomd and anaconda3/envs/Control, no hoomd in site-packages"
+      ],
+      "capability": "execution",
+      "limitations": "a search of the usual places, not of the whole disk"
+    },
+    {
+      "claim": "No coupling tool that hands a micro cell its local strain rate and returns its stress is installed on this computer",
+      "kind": "observed",
+      "basis": "source",
+      "loci": [
+        "WSL Ubuntu and Windows: the places listed in the claim above"
+      ],
+      "capability": "execution"
+    }
+  ],
+  "environment_read": {
+    "os": "Windows 11 Home with WSL2 (Ubuntu-20.04; a second distribution harness2-trial not read)",
+    "gpu": "an NVIDIA GeForce GTX 1650 SUPER, seen by nvidia-smi both natively and inside WSL",
+    "hoomd": "a CPU-only source build in WSL's base Anaconda; none native",
+    "cfd": "none found",
+    "test_folders": "testfolder.py where: D:\\meta-agent-tests\\runs and D:\\meta-agent-tests\\logs"
+  },
+  "notes": {
+    "multiscale": "Asked at intake on 2026-12-03 (question 1). The person first answered, in Korean, rendered in English: \"I don't know which is good. Following the method they used would be good. Find an example and do it.\" That named no kind and was not recorded as the answer; asked again once the method was read, the person chose coupling_tool (question 1's answer).",
+    "tool": "The tool is the coupling tool the hybrid runs in; HOOMD-blue would be the micro engine behind it, if a coupling tool carries it.",
+    "persons_further_words": "The person, 2026-12-03, to this seat, said in Korean and rendered in English: \"Please use GPU if possible.\" (given in English); \"Save the log and results in D drive in this computer.\" (given in English); \"Tell me which paper you will test (to share with a collaborating friend). The simulation engine may be different from theirs.\" (rendered in English)."
+  },
+  "questions_for_the_person": [
+    {
+      "n": 1,
+      "needed_before": "anything is built",
+      "question": "Which kind of multiscale work is this: values handed between engines' agents under a hub (handover), one coupling tool exchanging between scales every step (coupling_tool), or one engine run as many short trajectories by a toolkit (ensemble_toolkit)?",
+      "answer": {
+        "verbatim": "coupling_tool (Recommended)",
+        "date": "2026-12-03",
+        "gloss": "the person chose this option, in English as shown, on being asked again after the method was read; the option said it follows the group's method, one coupling tool exchanging every step, one agent for that tool, held while no tool carries it"
+      }
+    },
+    {
+      "n": 2,
+      "needed_before": "the goal",
+      "question": "Is the channel problem two- or three-dimensional?",
+      "how": "options: two-dimensional; three-dimensional; follow the paper's setting, to be confirmed after reading",
+      "answer": {
+        "verbatim": "Follow the paper (rendered in English)",
+        "date": "2026-12-03",
+        "gloss": "the person chose, of three options in Korean, the one that read: follow the dimensional setting Yasuda and Yamamoto used, to be confirmed after it is read"
+      }
+    },
+    {
+      "n": 3,
+      "needed_before": "the goal",
+      "question": "Does the particles' active stress feed back into the flow (two-way), or is the flow imposed and the particles only respond?",
+      "answer": {
+        "verbatim": "Two-way (rendered in English)",
+        "date": "2026-12-03",
+        "gloss": "the option read: the particles' active stress feeds back into the flow (the micro cells' stress enters the continuum momentum equation)"
+      }
+    },
+    {
+      "n": 4,
+      "needed_before": "the goal",
+      "question": "Which quantities is the agent to give?",
+      "how": "options: velocity profile; density and polarization profiles; local stress; swim stress",
+      "answer": {
+        "verbatim": "Velocity profile, density and polarization profiles, local stress, swim stress (rendered in English)",
+        "date": "2026-12-03",
+        "gloss": "the person chose all four options: the fluid velocity across the channel; the particle density and orientation (polarization), the layer at the walls included; the shear stress, the normal stress differences and the effective viscosity; the swim stress and swim pressure"
+      }
+    },
+    {
+      "n": 5,
+      "needed_before": "the scientific tasks",
+      "question": "Is there a reference result and a tolerance the person gives, or does the standing rule of 2026-11-18 apply?",
+      "answer": {
+        "verbatim": "The rule of 2026-11-18 (rendered in English)",
+        "date": "2026-12-03",
+        "gloss": "the option read: the reference is found in the literature and the tolerance derived under the standing rule of 2026-11-18, undecided where the rule yields nothing"
+      }
+    },
+    {
+      "n": 6,
+      "needed_before": "the goal",
+      "question": "Read as the paper sets it: the macroscopic flow one-dimensional across the channel (uniform along the flow), each node's micro cell a three-dimensional periodic cell. Take it so?"
+    },
+    {
+      "n": 7,
+      "needed_before": "the coupling tool's design",
+      "question": "No coupling tool found carries this kind as it is (MaMiCo and the CPL library couple by domain decomposition; MUI, MUSCLE3 and the preCICE Micro Manager need a coupler written by their user; no public code of Yamamoto's group was found), and the Meta-Agent writes no coupler. Which way: hold and wait; a coupler the person or a collaborator provides; or ask Yamamoto's group for their code?"
+    }
+  ],
+  "held": [
+    {
+      "item": "the coupling tool the agent would drive",
+      "reason": "no MD/CFD coupling tool that returns a micro cell's stress for active Brownian particles has been found; the Meta-Agent writes no coupler (MP1)"
+    },
+    {
+      "item": "heavy runs on the person's university cluster (Sherlock)",
+      "reason": "task 036's design part, the way to reach an outside server, has not landed; nothing is placed on a remote server, and no password or two-factor code is ever asked for, stored or typed"
+    },
+    {
+      "item": "runs on this computer's GPU",
+      "reason": "the HOOMD-blue build here is CPU-only and no CUDA toolkit was found; a GPU build comes only from a package source the person names"
+    }
+  ],
+  "multiscale": {
+    "kind": "coupling_tool",
+    "asked": 1,
+    "words": {
+      "verbatim": "coupling_tool (Recommended)",
+      "date": "2026-12-03",
+      "gloss": "the person chose this option, in English as shown, on being asked again after the method was read; the option said it follows the group's method, one coupling tool exchanging every step, one agent for that tool, held while no tool carries it"
+    },
+    "engines": [
+      "an MD engine for the micro cells (HOOMD-blue is the one on this computer; the person: the engine may differ from the group's)",
+      "a macroscopic flow solver, not yet chosen"
+    ]
+  }
+}

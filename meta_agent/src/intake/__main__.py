@@ -36,6 +36,10 @@ def main(argv=None):
     an.add_argument("--date", required=True)
     an.add_argument("--gloss")
     an.add_argument("--recorded-in", help="the docs/ideas file that carries the words")
+    an.add_argument("--kind", choices=card_mod.MULTISCALE_KINDS,
+                    help="with the answer to the question the intake's multiscale asks: the kind the person's words name")
+    an.add_argument("--engine", action="append", dest="engines",
+                    help="with --kind coupling_tool or ensemble_toolkit: an engine behind the tool, by name (repeat)")
     an.add_argument("--seat", required=True)
     an.add_argument("--now")
     wt = sub.add_parser("waiting", help="the questions that have no answer yet; writes nothing")
@@ -73,7 +77,8 @@ def main(argv=None):
             path, card = card_mod.write(req_dir, args.rid, cards.load_json(args.draft), args.seat, args.now, args.note)
         else:
             path, card = card_mod.answer(req_dir, args.rid, args.n, args.verbatim, args.date, args.seat, args.gloss,
-                                         args.recorded_in, args.now)
+                                         args.recorded_in, args.now, kind=args.kind,
+                                         engines=args.engines)
     except card_mod.Refused as e:
         print("refused  %s" % e)
         return 1

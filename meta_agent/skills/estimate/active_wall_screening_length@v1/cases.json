@@ -1,0 +1,56 @@
+[
+  {
+    "name": "run length equal to the microscopic length",
+    "inputs": {
+      "run_length": 1.0,
+      "microscopic_length": 1.0
+    },
+    "expect": {
+      "inverse_screening_length": 1.5275252316519468,
+      "screening_length": 0.6546536707079771,
+      "wall_concentration_ratio": 1.1666666666666667,
+      "screening_length_over_run_length": 0.6546536707079771
+    },
+    "tolerance": {
+      "rel": 1e-12
+    },
+    "worked": "(ell/delta)^2 = 1; lambda = sqrt(2 x 7/6) = sqrt(7/3) = 1.527525; 1/lambda = 0.654654; n(0)/n = 1 + 1/6 = 1.166667; ratio = 0.654654 / 1",
+    "system": "weakly active colloids in MD"
+  },
+  {
+    "name": "a strongly swimming particle, run length six times the microscopic length",
+    "inputs": {
+      "run_length": 6.0,
+      "microscopic_length": 1.0
+    },
+    "expect": {
+      "inverse_screening_length": 3.7416573867739413,
+      "screening_length": 0.2672612419124244,
+      "wall_concentration_ratio": 7.0,
+      "screening_length_over_run_length": 0.0445435403187374
+    },
+    "tolerance": {
+      "rel": 1e-12
+    },
+    "worked": "(ell/delta)^2 = 36; lambda = sqrt(2 x (1 + 6)) = sqrt(14) = 3.741657; 1/lambda = 0.267261; n(0)/n = 1 + 36/6 = 7; ratio = 0.267261 / 6 = 0.044544",
+    "system": "swimming bacteria near a microchannel wall"
+  },
+  {
+    "name": "the same decay length by Ezhilan and Saintillan, ell = 2 and delta = 1",
+    "inputs": {
+      "run_length": 2.0,
+      "microscopic_length": 1.0
+    },
+    "expect": {
+      "inverse_screening_length": 1.8257418583505538,
+      "screening_length": 0.5477225575051661,
+      "wall_concentration_ratio": 1.6666666666666667,
+      "screening_length_over_run_length": 0.27386127875258304
+    },
+    "tolerance": {
+      "rel": 1e-12
+    },
+    "worked": "Yan and Brady: lambda = sqrt(2 x (1 + 4/6)) = sqrt(10/3) = 1.825742, 1/lambda = 0.547723. Ezhilan and Saintillan, taking D_R = 1: U0 = ell D_R = 2, D_T = delta^2 D_R = 1, ell_a = D_T / U0 = 0.5, Lambda = D_T D_R / U0^2 = 0.25, ell_a sqrt(3 / (1 + 6 x 0.25)) = 0.5 x sqrt(1.2) = 0.547723, the same",
+    "system": "a dilute active suspension in a channel, by a second theory"
+  }
+]

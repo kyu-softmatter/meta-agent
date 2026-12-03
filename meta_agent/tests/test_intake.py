@@ -362,3 +362,79 @@ class TheContractsAndTheAdapters(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MultiscaleAnswer(unittest.TestCase):
+    """The answer to the question an intake's multiscale asks writes the kind in the same revision (tasks/037,
+    the meta part; check 26), on two unrelated fixtures, neither of them rheology: a request on HOOMD-blue whose
+    question waits (req-fixture-ms-open-001) and a QM/MM coupling code's, its answer taken out (req-fixture-ms-qmmm-001)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="ma-intake-ms-")
+        self.root = os.path.join(self.tmp, "meta_agent")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def start(self, rid):
+        draft = draft_of(example(rid))
+        ms = draft["multiscale"]
+        for q in draft["questions_for_the_person"]:
+            if q["n"] == ms["asked"]:
+                q.pop("answer", None)
+        draft["multiscale"] = {k: v for k, v in ms.items() if k != "words"}
+        draft["multiscale"]["kind"] = "unknown"
+        req = os.path.join(self.root, "requests", rid)
+        card_mod.write(req, rid, draft, SEAT, NOW)
+        return req, ms["asked"]
+
+    def check26_reads(self, card):
+        """check 26's reading of a kind, as contracts/validate.py makes it."""
+        ms = card["multiscale"]
+        q = [x for x in card["questions_for_the_person"] if x["n"] == ms["asked"]][0]
+        if ms["kind"] == "unknown":
+            return "answer" not in q
+        return q.get("answer", {}).get("verbatim") == ms["words"]["verbatim"]
+
+    def test_the_kind_and_the_answer_land_in_one_revision(self):
+        for rid, kind, words, engines in (
+                ("req-fixture-ms-open-001", "coupling_tool", "coupling_tool (Recommended)", ["HOOMD-blue", "a CFD solver"]),
+                ("req-fixture-ms-qmmm-001", "coupling_tool",
+                 "fixture words: one coupling tool, the small region in DFT and the rest in MM", None)):
+            req, n = self.start(rid)
+            path, card = card_mod.answer(req, rid, n, words, "2026-12-03", SEAT, gloss="a gloss", now=NOW, kind=kind,
+                                         engines=engines)
+            self.assertEqual(os.path.basename(path), "v2_intake.json")
+            self.assertEqual(card["multiscale"]["kind"], kind)
+            self.assertEqual(card["multiscale"]["words"]["verbatim"], words)
+            self.assertEqual(card["multiscale"]["asked"], n)
+            self.assertTrue(card["multiscale"]["engines"])
+            self.assertTrue(self.check26_reads(card))
+            self.assertIn("the kind of multiscale work it names, %s" % kind, card["revision_note"])
+            self.assertEqual(card_mod.waiting(card), [q for q in card_mod.waiting(card) if q["n"] != n])
+
+    def test_the_kind_question_without_a_kind_or_with_words_that_name_none_writes_nothing(self):
+        req, n = self.start("req-fixture-ms-open-001")
+        for words, kind in (("coupling_tool (Recommended)", None),
+                            ("I don't know which is good. Following the method they used would be good.", "coupling_tool"),
+                            ("coupling_tool (Recommended)", "handover")):
+            with self.assertRaises(card_mod.Refused):
+                card_mod.answer(req, "req-fixture-ms-open-001", n, words, "2026-12-03", SEAT, now=NOW, kind=kind)
+        self.assertEqual(sorted(os.listdir(req)), ["intake.json"])
+
+    def test_a_kind_with_another_question_s_answer_is_refused_and_a_plain_answer_leaves_the_kind(self):
+        req, n = self.start("req-fixture-ms-qmmm-001")
+        other = [q["n"] for q in example("req-fixture-ms-qmmm-001")["questions_for_the_person"] if q["n"] != n][0]
+        for extra in ({"kind": "coupling_tool"}, {"engines": ["an MM engine"]}):
+            with self.assertRaises(card_mod.Refused):
+                card_mod.answer(req, "req-fixture-ms-qmmm-001", other, "one coupling tool", "2026-12-03", SEAT, now=NOW,
+                                **extra)
+        _, card = card_mod.answer(req, "req-fixture-ms-qmmm-001", other, "an answer", "2026-12-03", SEAT, now=NOW)
+        self.assertEqual(card["multiscale"]["kind"], "unknown")
+        self.assertNotIn("words", card["multiscale"])
+
+    def test_the_words_name_a_kind_by_its_identifier_or_its_words(self):
+        self.assertTrue(card_mod.names_kind("Hand-over, under a hub", "handover"))
+        self.assertTrue(card_mod.names_kind("an ensemble toolkit", "ensemble_toolkit"))
+        self.assertFalse(card_mod.names_kind("follow their method", "coupling_tool"))
+        self.assertFalse(card_mod.names_kind("a coupling of tools", "coupling_tool"))

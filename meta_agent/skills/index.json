@@ -3359,6 +3359,150 @@
       "sha256": "sha256:7586e0427da2008a0c2cc1ffff2cc8296b46b52c6d80fa160e302337be7b945c"
     },
     {
+      "ref": "active_microscopic_length@v1",
+      "id": "active_microscopic_length",
+      "version": 1,
+      "kind": "estimate",
+      "side_effect": "none",
+      "status": "usable",
+      "summary": "the microscopic length of an active Brownian particle, the length over which its translational diffusion and its reorientation balance, from its two diffusivities, in an engine's own units",
+      "description": "The microscopic length of an active Brownian particle, over which translational diffusion and reorientation balance and the near-wall concentration and polar order vary, from its translational and rotational diffusivities, in an engine's own units. Take it when a cell or a mesh must resolve, or stand apart from, the layer an active suspension forms at a wall.",
+      "applies_to": {
+        "parameters": [
+          "translational_diffusivity",
+          "rotational_diffusivity",
+          "micro_cell_size"
+        ],
+        "engines": []
+      },
+      "inputs": [
+        {
+          "name": "translational_diffusivity",
+          "unit": "engine_diffusivity",
+          "meaning": "D_T, the particle's translational Brownian diffusivity"
+        },
+        {
+          "name": "rotational_diffusivity",
+          "unit": "1/engine_time",
+          "meaning": "D_R, the rotational diffusivity of its orientation"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "microscopic_length",
+          "unit": "engine_length",
+          "meaning": "delta = sqrt(D_T tau_R) = sqrt(D_T / D_R)"
+        }
+      ],
+      "calls_tools": [],
+      "uses_skills": [],
+      "path": "estimate/active_microscopic_length@v1",
+      "sha256": "sha256:ec39df1a4af5516bf60215a752f2d92a8fe5cfe5e5534d33db4d25fbdc0b5794"
+    },
+    {
+      "ref": "active_run_length@v1",
+      "id": "active_run_length",
+      "version": 1,
+      "kind": "estimate",
+      "side_effect": "none",
+      "status": "usable",
+      "summary": "the run length of an active Brownian particle, the distance it swims in one reorientation time, from its swim speed and its rotational diffusivity, in an engine's own units",
+      "description": "The run length of an active Brownian particle, the distance it swims before its orientation is lost, and its reorientation time, from its swim speed and rotational diffusivity, in an engine's own units. Take it when a cell, a box, a channel or a wall layer is to be compared with how far an active particle swims.",
+      "applies_to": {
+        "parameters": [
+          "swim_speed",
+          "rotational_diffusivity",
+          "micro_cell_size",
+          "channel_width"
+        ],
+        "engines": []
+      },
+      "inputs": [
+        {
+          "name": "swim_speed",
+          "unit": "engine_length/engine_time",
+          "meaning": "U0, the particle's speed along its orientation"
+        },
+        {
+          "name": "rotational_diffusivity",
+          "unit": "1/engine_time",
+          "meaning": "D_R, the rotational diffusivity of the orientation, the inverse of the reorientation time tau_R"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "reorientation_time",
+          "unit": "engine_time",
+          "meaning": "tau_R = 1 / D_R"
+        },
+        {
+          "name": "run_length",
+          "unit": "engine_length",
+          "meaning": "ell = U0 tau_R, the run (persistence) length"
+        }
+      ],
+      "calls_tools": [],
+      "uses_skills": [],
+      "path": "estimate/active_run_length@v1",
+      "sha256": "sha256:f177940cc7f5b29a12fe65625235015a780ee8e216cb5f5155d9e302611056fe"
+    },
+    {
+      "ref": "active_wall_screening_length@v1",
+      "id": "active_wall_screening_length",
+      "version": 1,
+      "kind": "estimate",
+      "side_effect": "none",
+      "status": "usable",
+      "summary": "the screening length of the layer a dilute suspension of active Brownian particles forms at a flat wall in three dimensions, the concentration at the wall relative to the bulk, and the layer's length beside the run length, from the run length and the microscopic length",
+      "description": "The thickness of the layer a dilute suspension of active Brownian particles forms at a flat wall in three dimensions, the concentration at the wall beside the bulk's, and the layer's thickness beside the run length, from the run length and the microscopic length. Take it when a cell or a mesh near a wall must resolve the accumulation layer, or a cell must be compared with both the layer and the run length.",
+      "applies_to": {
+        "parameters": [
+          "micro_cell_size",
+          "macro_mesh_size",
+          "channel_width"
+        ],
+        "engines": []
+      },
+      "inputs": [
+        {
+          "name": "run_length",
+          "unit": "engine_length",
+          "meaning": "ell = U0 tau_R (active_run_length)"
+        },
+        {
+          "name": "microscopic_length",
+          "unit": "engine_length",
+          "meaning": "delta = sqrt(D_T tau_R) (active_microscopic_length)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "inverse_screening_length",
+          "unit": "1/engine_length",
+          "meaning": "lambda = sqrt(2 (1 + (ell/delta)^2 / 6)) / delta, the decay rate of the concentration's and the polar order's excess away from the wall"
+        },
+        {
+          "name": "screening_length",
+          "unit": "engine_length",
+          "meaning": "1 / lambda, the thickness over which the wall layer decays"
+        },
+        {
+          "name": "wall_concentration_ratio",
+          "unit": "1",
+          "meaning": "n(0) / n_infinity = 1 + (ell/delta)^2 / 6, the concentration at the wall over the bulk's"
+        },
+        {
+          "name": "screening_length_over_run_length",
+          "unit": "1",
+          "meaning": "(1 / lambda) / ell, the wall layer's thickness beside the run length"
+        }
+      ],
+      "calls_tools": [],
+      "uses_skills": [],
+      "path": "estimate/active_wall_screening_length@v1",
+      "sha256": "sha256:7008402e88d91160db07260390d4ed915d2f07a20dc1118cb4008d55637155b3"
+    },
+    {
       "ref": "box_length_for_volume_fraction@v1",
       "id": "box_length_for_volume_fraction",
       "version": 1,

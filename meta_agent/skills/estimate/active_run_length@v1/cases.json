@@ -1,0 +1,34 @@
+[
+  {
+    "name": "a self-propelled colloid in reduced units",
+    "inputs": {
+      "swim_speed": 2.0,
+      "rotational_diffusivity": 0.5
+    },
+    "expect": {
+      "reorientation_time": 2.0,
+      "run_length": 4.0
+    },
+    "tolerance": {
+      "rel": 1e-12
+    },
+    "worked": "tau_R = 1 / 0.5 = 2; ell = 2 x 2 = 4",
+    "system": "a synthetic active colloid in MD"
+  },
+  {
+    "name": "a swimming bacterium in micrometres and seconds",
+    "inputs": {
+      "swim_speed": 20.0,
+      "rotational_diffusivity": 0.25
+    },
+    "expect": {
+      "reorientation_time": 4.0,
+      "run_length": 80.0
+    },
+    "tolerance": {
+      "rel": 1e-12
+    },
+    "worked": "tau_R = 1 / 0.25 = 4; ell = 20 x 4 = 80",
+    "system": "a bacterium in a microfluidic channel"
+  }
+]

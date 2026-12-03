@@ -1,0 +1,53 @@
+{
+  "schema_version": "0.1",
+  "version": 1,
+  "kind": "estimate",
+  "side_effect": "none",
+  "status": "usable",
+  "entry": {
+    "script": "scripts/estimate.py",
+    "function": "estimate"
+  },
+  "cases": "cases.json",
+  "id": "active_run_length",
+  "summary": "the run length of an active Brownian particle, the distance it swims in one reorientation time, from its swim speed and its rotational diffusivity, in an engine's own units",
+  "applies_to": {
+    "parameters": [
+      "swim_speed",
+      "rotational_diffusivity",
+      "micro_cell_size",
+      "channel_width"
+    ],
+    "engines": []
+  },
+  "inputs": [
+    {
+      "name": "swim_speed",
+      "unit": "engine_length/engine_time",
+      "meaning": "U0, the particle's speed along its orientation"
+    },
+    {
+      "name": "rotational_diffusivity",
+      "unit": "1/engine_time",
+      "meaning": "D_R, the rotational diffusivity of the orientation, the inverse of the reorientation time tau_R"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "reorientation_time",
+      "unit": "engine_time",
+      "meaning": "tau_R = 1 / D_R"
+    },
+    {
+      "name": "run_length",
+      "unit": "engine_length",
+      "meaning": "ell = U0 tau_R, the run (persistence) length"
+    }
+  ],
+  "validity": "the run length as Yan and Brady define it for active Brownian particles whose orientation diffuses with rotational diffusivity D_R; for run-and-tumble particles the reorientation time is the mean run time instead, which this skill does not take",
+  "source": {
+    "citation": "Yan and Brady, The force on a body in active matter, J. Fluid Mech. 785, R1 (2015), arXiv:1510.07731v1 (read 2026-12-03 from https://arxiv.org/pdf/1510.07731v1 and its HTML rendering https://arxiv.org/html/1510.07731; mat-20261203-yan-brady-2015-force-on-a-body)",
+    "locus": "section 2, the run length ell = U0 tau_R with D_R = 1 / tau_R (the HTML's formulas)"
+  },
+  "note": "Written for req-abp-channel-hybrid-001 (S4, whether the scale separation the MD/CFD hybrid assumes holds). A definition, named with where it is defined; no value of the source stands behind the worked cases, each worked by hand on two unrelated kinds of system."
+}

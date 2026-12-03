@@ -1,0 +1,62 @@
+{
+  "schema_version": "0.1",
+  "version": 1,
+  "kind": "estimate",
+  "side_effect": "none",
+  "status": "usable",
+  "entry": {
+    "script": "scripts/estimate.py",
+    "function": "estimate"
+  },
+  "cases": "cases.json",
+  "id": "active_wall_screening_length",
+  "summary": "the screening length of the layer a dilute suspension of active Brownian particles forms at a flat wall in three dimensions, the concentration at the wall relative to the bulk, and the layer's length beside the run length, from the run length and the microscopic length",
+  "applies_to": {
+    "parameters": [
+      "micro_cell_size",
+      "macro_mesh_size",
+      "channel_width"
+    ],
+    "engines": []
+  },
+  "inputs": [
+    {
+      "name": "run_length",
+      "unit": "engine_length",
+      "meaning": "ell = U0 tau_R (active_run_length)"
+    },
+    {
+      "name": "microscopic_length",
+      "unit": "engine_length",
+      "meaning": "delta = sqrt(D_T tau_R) (active_microscopic_length)"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "inverse_screening_length",
+      "unit": "1/engine_length",
+      "meaning": "lambda = sqrt(2 (1 + (ell/delta)^2 / 6)) / delta, the decay rate of the concentration's and the polar order's excess away from the wall"
+    },
+    {
+      "name": "screening_length",
+      "unit": "engine_length",
+      "meaning": "1 / lambda, the thickness over which the wall layer decays"
+    },
+    {
+      "name": "wall_concentration_ratio",
+      "unit": "1",
+      "meaning": "n(0) / n_infinity = 1 + (ell/delta)^2 / 6, the concentration at the wall over the bulk's"
+    },
+    {
+      "name": "screening_length_over_run_length",
+      "unit": "1",
+      "meaning": "(1 / lambda) / ell, the wall layer's thickness beside the run length"
+    }
+  ],
+  "validity": "a dilute suspension of active Brownian particles at one flat no-flux wall in three dimensions, no flow, the moment closure at the level of the polar order (Q = 0), far from any other wall; a channel's two layers overlap when its width is not large beside 1 / lambda; the same decay length follows from Ezhilan and Saintillan's two-moment theory (B^-1 H = ell_a sqrt(3 / (1 + 6 Lambda)), with ell_a = D_T / U0 and Lambda = D_T D_R / U0^2), which the third case works; in two dimensions the coefficients differ and this skill does not apply",
+  "source": {
+    "citation": "Yan and Brady, The force on a body in active matter, J. Fluid Mech. 785, R1 (2015), arXiv:1510.07731v1 (read 2026-12-03 from https://arxiv.org/pdf/1510.07731v1 and its HTML rendering https://arxiv.org/html/1510.07731; mat-20261203-yan-brady-2015-force-on-a-body); and Ezhilan and Saintillan, Transport of a dilute active suspension in pressure-driven channel flow, J. Fluid Mech. 777, 482 (2015), arXiv:1504.02792v1 (mat-20261203-ezhilan-saintillan-2015-channel)",
+    "locus": "Yan and Brady, eq. (3.1) and the line after it (the HTML's formula: lambda = sqrt(2(1 + (1/6)(ell/delta)^2)) / delta, n = n_inf (1 + (1/6)(ell/delta)^2 e^{-lambda z})); Ezhilan and Saintillan, eq. (3.16) and the decay length after it"
+  },
+  "note": "Written for req-abp-channel-hybrid-001 (S4, whether a micro cell can be both larger than the run length, for its swim stress to be the bulk one, and smaller than the wall layer, for the layer to be resolved). No value of either source stands behind the cases; each is worked by hand, the third checking that the two sources give one decay length."
+}
