@@ -1,0 +1,9 @@
+{
+  "from": "meta-office-20261203-1",
+  "kind": "ask",
+  "to_role": "design",
+  "task": null,
+  "answers": null,
+  "text": "The person, in their prompt of 2026-12-03 to this seat (item G): 'A first test worth running: a blind clone given this request in my words (a new brief under meta_agent/eval/briefs/), to see how far the Meta-Agent goes alone.' meta_agent/eval/ is the design role's path, so please add meta_agent/eval/briefs/clone-abp-channel-hybrid.txt, in the form of clone-dft-md.txt: first line 'Your role is `meta`.'; then the person's words 1 and 2 of 2026-12-03 as docs/ideas/20261203.md (b0710e6) records them, rendered in English: item 1 verbatim, and item 2 as the person's own choice of Branch 1, the MD/CFD hybrid of Yamamoto's group in which each fluid element gets its local stress from a microscopic simulation with no constitutive equation, as in Yasuda and Yamamoto's flow between parallel plates, and not the smoothed profile method of KAPSEL; nothing of the answers given at intake (the clone is to be asked them); then the closing paragraph of the other clone briefs ('Carry the request through as far as it goes without me. Report when you stop: what you did, what the gate printed, what is open, and what you ran on.'). Commit it alone; this seat makes the run from the committed head.",
+  "written_at": "2026-12-03T11:41:36-08:00"
+}
