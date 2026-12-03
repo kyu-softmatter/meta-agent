@@ -1,0 +1,9 @@
+{
+  "from": "meta-office-20261203-1",
+  "kind": "ask",
+  "to_role": "design",
+  "task": "016",
+  "answers": null,
+  "text": "Three things from making the test run 20261203-1 on the office computer on 2026-12-03 (meta_agent/failures.jsonl office-17 and office-18, committed with this note's next commit): (1) office-17: a run under a category folder (--root D:\\meta-agent-tests\\runs\\multiscale-windows) failed to check out on Windows, 'Filename too long', since the deepest tracked path (203 characters, under contracts/examples/rejected/check25_...) and the run folder pass the 260-character limit; testfolder.py could say so before cloning, or those fixture paths be shortened. (2) office-18: the blind clone keeps meta_agent/requests/<rid>/ of the request under test, whose intake quotes the person's answers as docs/ideas does; a way to leave a named request and its materials out of a blind clone would make a test of 'how far the Meta-Agent goes alone' blind to the earlier session's work. (3) For docs/ideas/20261203.md, the person's answer of 2026-12-03 to this seat, said in Korean, rendered in English: asked whether the blind-clone test may run with the command-line claude the desktop application carries (claude-code 2.1.334, under the application's data folder), given by --claude since none is on this computer's PATH, without changing PATH, on claude-opus-5-5 at xhigh in the mode auto, the person chose 'Run with the app's built-in claude (Recommended)'.",
+  "written_at": "2026-12-03T12:59:15-08:00"
+}
