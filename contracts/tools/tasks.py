@@ -20,6 +20,7 @@ import datetime
 import json
 import os
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -93,6 +94,40 @@ def holders(state):
         if not c["released"] and (c["task"], c["seat"]) not in released:
             out.setdefault(c["task"], {})[c["seat"]] = c
     return out
+
+
+# testfolder.py's own commits (its BLIND_LABEL) and the subject of its blind commit; a test holds the two equal
+BLIND_EMAIL = "testfolder@seat.invalid"
+BLIND_SUBJECT = "testfolder: a blind clone"
+
+
+def history_cut(git_repo):
+    """Why git_repo's history cannot hold a commit made before it began, or None when it can: a shallow clone,
+    or a blind clone, whose every root is testfolder.py's one commit by its label (gmx-36, the person's
+    "One commit (Recommended)" of 2026-11-23). A root made by anyone else keeps the history whole (office-19)."""
+    def run(*args):
+        p = subprocess.run(["git"] + list(args), cwd=git_repo, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        return p.returncode, p.stdout.decode("utf-8", "replace")
+    code, out = run("rev-parse", "--is-shallow-repository")
+    if code == 0 and out.strip() == "true":
+        return "a shallow clone: its history begins at its cut"
+    code, out = run("log", "--max-parents=0", "--format=%ae%x00%ce%x00%s", "HEAD")
+    roots = [line.split("\x00") for line in out.splitlines() if line.strip()] if code == 0 else []
+    if roots and all(len(r) == 3 and r[0] == r[1] == BLIND_EMAIL and r[2].startswith(BLIND_SUBJECT) for r in roots):
+        return "a blind clone: its history begins at testfolder.py's one commit"
+    return None
+
+
+def commit_exists_in(git_repo):
+    """check 20's test of a done row's done_commit in git_repo: a commit of its history, wherever that history can
+    hold it (history_cut); a blind or a shallow clone is not refused for a commit made before it began."""
+    cut = history_cut(git_repo)
+
+    def exists(sha):
+        p = subprocess.run(["git", "cat-file", "-e", sha + "^{commit}"], cwd=git_repo,
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        return p.returncode == 0 or cut is not None
+    return exists
 
 
 def problems(tree, seats, commit_exists=None):

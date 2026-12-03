@@ -6,6 +6,7 @@ Run from the repository root:  python -m unittest discover -s contracts/tests
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -129,6 +130,96 @@ class Tree(unittest.TestCase):
 class TheRepositorysQueue(unittest.TestCase):
     def test_it_is_clean(self):
         self.assertEqual(tasks.problems(REPO, seats.load()), [])
+
+
+def git_in(cwd, *args, who=("t", "t@t.invalid")):
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(GIT_AUTHOR_NAME=who[0], GIT_AUTHOR_EMAIL=who[1], GIT_COMMITTER_NAME=who[0], GIT_COMMITTER_EMAIL=who[1])
+    p = subprocess.run(["git", "-c", "commit.gpgsign=false"] + list(args), cwd=cwd, env=env, check=True,
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return p.stdout.decode("utf-8").strip()
+
+
+class DoneCommitWhereTheHistoryCanHoldIt(Tree):
+    """A done row's done_commit is a commit of the tree's history, wherever that history can hold it: a blind
+    clone begins at testfolder.py's one commit and a shallow clone at its cut, so neither holds a done task's
+    commit (meta_agent/failures.jsonl office-19; gmx-36, the person's "One commit (Recommended)" of 2026-11-23).
+    Two unrelated cuts, the tool's one commit and git's shallow clone, and two histories that hold everything."""
+
+    def commit_all(self, message, who=("t", "t@t.invalid")):
+        git_in(self.dir, "add", "-A", who=who)
+        git_in(self.dir, "commit", "-q", "-m", message, who=who)
+        return git_in(self.dir, "rev-parse", "HEAD")
+
+    def judged(self, where=None):
+        exists = tasks.commit_exists_in(where or self.dir)
+        return [m for _, m in tasks.problems(self.dir, SEATS, commit_exists=exists)]
+
+    def setUp(self):
+        super().setUp()
+        self.addCleanup(rmtree_writable, self.dir)      # git writes its objects read-only on Windows
+        git_in(self.dir, "init", "-q")
+
+    def test_a_full_history_must_hold_the_done_commit(self):
+        self.commit_all("tasks: the queue")
+        self.assertTrue(any("done_commit abc1234 is not a commit here" in m for m in self.judged()))
+        self.assertIsNone(tasks.history_cut(self.dir))
+        sha = git_in(self.dir, "rev-parse", "HEAD")
+        self.task("001", "done", ["meta"], done_commit=sha[:7])
+        self.commit_all("tasks: 001 done")
+        self.assertEqual(self.judged(), [])
+
+    def test_a_blind_clone_cannot_hold_it_and_is_not_refused_for_it(self):
+        self.commit_all("testfolder: a blind clone (the person, 2026-11-17, \"A test clone is blind\")\n\nMade from x.",
+                        who=tf_label())
+        self.assertIn("blind", tasks.history_cut(self.dir))
+        self.assertEqual(self.judged(), [])
+        self.rows[0].pop("done_commit")                 # what the clone holds is still judged
+        self.index()
+        self.assertTrue(any("done without done_commit" in m for m in self.judged()))
+
+    def test_a_commit_by_the_label_alone_is_not_a_blind_clone(self):
+        self.commit_all("tasks: the queue", who=tf_label())
+        self.assertIsNone(tasks.history_cut(self.dir))
+        self.assertTrue(any("is not a commit here" in m for m in self.judged()))
+
+    def test_a_seats_root_beside_the_blind_one_keeps_the_check(self):
+        self.commit_all("testfolder: a blind clone (the person, 2026-11-17, \"A test clone is blind\")", who=tf_label())
+        first = git_in(self.dir, "rev-parse", "--abbrev-ref", "HEAD")
+        git_in(self.dir, "checkout", "-q", "--orphan", "other")
+        self.commit_all("tasks: another root")
+        git_in(self.dir, "checkout", "-q", "-f", first)
+        git_in(self.dir, "merge", "-q", "--allow-unrelated-histories", "-m", "merge", "other")
+        self.assertIsNone(tasks.history_cut(self.dir))
+        self.assertTrue(any("is not a commit here" in m for m in self.judged()))
+
+    def test_a_shallow_clone_cannot_hold_it(self):
+        first = self.commit_all("tasks: the queue")
+        self.task("001", "done", ["meta"], done_commit=first[:7])
+        self.commit_all("tasks: 001 done")
+        shallow = os.path.join(self.dir, "shallow")
+        source = "file:///" + self.dir.replace(os.sep, "/").lstrip("/")
+        git_in(self.dir, "clone", "-q", "--depth", "1", source, shallow)
+        self.assertIn("shallow", tasks.history_cut(shallow))
+        self.assertEqual([m for _, m in tasks.problems(shallow, SEATS, commit_exists=tasks.commit_exists_in(shallow))], [])
+
+
+def rmtree_writable(path):
+    import stat
+
+    def again(func, p, _):
+        try:
+            os.chmod(p, stat.S_IWRITE | stat.S_IREAD)
+            func(p)
+        except OSError:
+            pass
+    shutil.rmtree(path, onerror=again)
+
+
+def tf_label():
+    import testfolder                                   # the tool's own label, so that the two cannot drift apart
+    assert testfolder.BLIND_LABEL[1] == tasks.BLIND_EMAIL
+    return testfolder.BLIND_LABEL
 
 
 if __name__ == "__main__":

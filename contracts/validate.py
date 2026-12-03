@@ -776,10 +776,8 @@ def run_commit_range(c, report, spec, checks=None):
 # check 20: the task queue (meta_agent/tasks/index.json and claims/)
 # ----------------------------------------------------------------------------
 def check20(tree, c, report):
-    exists = None
-    if tree == REPO:
-        def exists(sha):
-            return subprocess.run(["git", "cat-file", "-e", sha + "^{commit}"], cwd=GIT_REPO, capture_output=True).returncode == 0
+    # a done_commit is a commit of the history wherever it can hold one; a blind clone cannot (office-19)
+    exists = task_rules.commit_exists_in(GIT_REPO) if tree == REPO else None
     for path, msg in task_rules.problems(tree, c.seats, commit_exists=exists):
         report.fail(20, path, msg)
 
