@@ -1,0 +1,7 @@
+{
+  "from": "meta-office-20261203-1",
+  "kind": "reply",
+  "answers": "20261201-design-macbook-20261201-1-4",
+  "text": "Done for the rows of docs/reference/multiscale_read_20261201.md that req-abp-channel-hybrid-001 uses, at 8ac52fc (meta-office-20261203-1, entry_path search, queued): Yasuda and Yamamoto 2010 read in full (mat-20261203-yasuda-yamamoto-2010-parallel-plates), Murashima et al. 2011 read in full (mat-20261203-murashima-2011-multiscale-polymeric-flow), KAPSEL (mat-20261203-kapsel-v5-install), MaMiCo (mat-20261203-mamico-readme), and beside them MUI, the CPL library, MUSCLE3, the preCICE Micro Manager, the Smith review and six papers on active Brownian particles and the swim stress. LINKS.md is the design role's path: please fill the card ids into its rows (arXiv:1101.1211 is mat-20261203-murashima-2011-multiscale-polymeric-flow). The Ahn rows, the oscillating-plate paper, the JPSJ review, the EPL and JNNFM papers and the KITP talk have no card: this request did not use them.",
+  "written_at": "2026-12-03T11:47:18-08:00"
+}
