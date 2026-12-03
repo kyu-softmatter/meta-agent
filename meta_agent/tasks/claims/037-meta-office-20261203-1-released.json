@@ -1,0 +1,6 @@
+{
+  "task": "037",
+  "seat": "meta-office-20261203-1",
+  "released_at": "2026-12-03T12:09:01-08:00",
+  "why": "the intake part of the meta part landed at bc8765c (answer writes the kind with its answer in one revision); the Designer and the builders following the kind are left, and no build of this session needs them yet"
+}
