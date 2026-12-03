@@ -1,0 +1,9 @@
+{
+  "from": "meta-office-20261203-1",
+  "kind": "ask",
+  "to_role": "design",
+  "task": "016",
+  "answers": null,
+  "text": "meta_agent/failures.jsonl office-19 (committed with this note's commit's predecessor): every blind clone fails the gate on check 20 since gmx-36-landed (06d7c5e), since a one-commit clone cannot hold the done tasks' done_commit; run 20261203-1's clone (collect-1 in D:\\meta-agent-tests\\logs\\20261203-1) stopped at its first step for it, nine failures, tasks 001, 002, 003, 004, 006, 007, 009, 010 and 032. A fix lies in contracts/ (check 20, or the blind commit testfolder.py makes) with its rejected fixture; this seat will run the test again from the head that carries it.",
+  "written_at": "2026-12-03T13:06:35-08:00"
+}
