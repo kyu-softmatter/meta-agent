@@ -489,6 +489,18 @@
       "depends_on": [],
       "opened": "2026-12-03",
       "design_part": "landed"
+    },
+    {
+      "id": "039",
+      "file": "039-a-coupling-described-by-the-nine-questions.md",
+      "status": "open",
+      "roles": [
+        "design",
+        "meta"
+      ],
+      "depends_on": [],
+      "opened": "2026-12-04",
+      "design_part": "open"
     }
   ]
 }

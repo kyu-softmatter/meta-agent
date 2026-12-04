@@ -1,0 +1,20 @@
+# 039 — A coupling described by the nine questions, and a model handed over
+
+**Status:** open, 2026-12-04. Opened by `design-office-20261204-1` after it landed `../../docs/reference/multiscale_communication_survey_20261203.md`, on the person's words of 2026-12-03 that the survey is the ground for building the system (`../../docs/ideas/20261203.md`, "A general survey of how scales communicate, at the office"). Nothing in this task is the person's decision yet: its parts are the meta seat's recommendations in Part D of the survey, and each waits on the person's yes.
+
+**Seat:** the design role. Every part below changes a schema, a check, the intake or a skill kind, so none of it lands before the person has said yes to that part, in words recorded in `../../docs/ideas/`. A meta part (the intake writing the new fields, the Designer and the builders following them) follows once a design part has landed.
+
+**Goal:** the person decides which of these the system takes up, and each part taken up lands as a design part with its check and fixtures:
+
+1. *Part D 1.* Where a request joins two or more models, the intake records, per pair, the survey's nine questions (Part A): the entities, the workflow type in CWA 17284's words (linking, iterative coupling, tight coupling), the arrangement in space, what crosses each way with its unit, how often, who drives, what decides the call, and how the seam is kept consistent; next to `multiscale.kind` of task `037`, not in its place. Open for the person: whether to adopt CWA 17284's vocabulary, and whether the answers are the person's (asked) or the meta seat's reading of a source (inferred, a recommendation).
+2. *Part D 2.* A hand-over may carry a model (a fitted potential, a rate table, a learned closure) as well as values, with the provenance of its training data and the region it is valid in. Open: whether this is a new card kind or a field of the hand-over, and what of the provenance is required.
+3. *Part D 3.* A handed value may carry a stated uncertainty, CWA 17284's margin of error, next to its grade. Open: whether this changes the number's shape `{name, value, unit, source, grade, value_kind}`, which binds every card.
+4. *Part D 4.* Every trigger and every switching cutoff (an uncertainty level, a breakdown parameter's cutoff, a burst length, a refinement criterion) is a threshold the person sets, and a built agent computes its indicator through a library skill of kind `diagnostic`. This restates what binds already (only the person chooses thresholds); what is open is whether a check should find a trigger in a built agent that has no row the person set.
+5. *Part D 5.* Library skills for scale separation, each from a source read in full: the gradient-length Knudsen breakdown parameter, the Weissenberg and Deborah numbers, the particle Stokes number with the volume fraction on Elghobashi's map. These need no yes beyond the rules that bind library skills; they are the meta role's, built when a request needs them, and are listed here only so that they are not lost.
+6. *Part D 8.* For each mechanism taken up, fixtures of two unrelated kinds, one of them not rheology, from the pairs Part D 8 names.
+
+Part D 6 (a catalogue of carriers, read as tool profiles when a request names one) is how the meta role already works under MP1, and needs nothing new. Part D 7 (remote heavy runs) belongs to task `036`.
+
+**Done when (read off a run):** the person has answered each part, in words recorded in `docs/ideas/`; each part taken up has landed with its check, its rejected fixtures watched failing first and its accepted fixtures of two unrelated kinds; the gate passes and `--expect-fail` rejects both totals in full; `index.json` says `design_part: landed`. A part the person declines is written here as declined, with their words.
+
+**Must not:** land any part before the person's yes; infer a coupling's answers and record them as the person's; change `multiscale.kind` or the three kinds of task `037`; write a coupler (MP1); rewrite a record already committed; push.
