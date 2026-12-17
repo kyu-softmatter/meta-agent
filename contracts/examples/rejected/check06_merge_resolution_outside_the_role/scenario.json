@@ -1,0 +1,27 @@
+{
+  "check": 6,
+  "note": "A design seat merges a meta seat's line. meta_agent/work.txt comes in as the meta line wrote it and is that line's; the request file the merge leaves in neither parent's content (a conflict resolution, or an edit made during the merge) is the merging seat's own writing, and it lies outside the design role.",
+  "committer_email": "design-office-20261029-1@seat.invalid",
+  "changes": [
+    {
+      "status": "A",
+      "path": "meta_agent/work.txt"
+    },
+    {
+      "status": "A",
+      "path": "meta_agent/requests/req-1/tool_profile.json"
+    }
+  ],
+  "merge": {
+    "heads": [
+      {
+        "changes": [
+          {
+            "status": "M",
+            "path": "meta_agent/requests/req-1/tool_profile.json"
+          }
+        ]
+      }
+    ]
+  }
+}

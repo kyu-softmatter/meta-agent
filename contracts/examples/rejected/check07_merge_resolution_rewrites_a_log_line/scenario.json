@@ -1,0 +1,35 @@
+{
+  "check": 7,
+  "note": "A merge of two lines that each appended to meta_agent/failures.jsonl. The resolution keeps the base and the first parent's line but rewrites the line the other parent appended: a log only grows, so every line of each parent must stand in the merge as that parent wrote it.",
+  "committer_email": "design-office-20261029-1@seat.invalid",
+  "changes": [
+    {
+      "status": "M",
+      "path": "meta_agent/failures.jsonl"
+    }
+  ],
+  "old": {
+    "meta_agent/failures.jsonl": "{\"at\": \"2026-12-01T00:00:00Z\", \"kind\": \"deviation\", \"detail\": {\"fault\": \"base-1\"}}\n{\"at\": \"2026-12-02T00:00:00Z\", \"kind\": \"deviation\", \"detail\": {\"fault\": \"macbook-1\"}}\n"
+  },
+  "new": {
+    "meta_agent/failures.jsonl": "{\"at\": \"2026-12-01T00:00:00Z\", \"kind\": \"deviation\", \"detail\": {\"fault\": \"base-1\"}}\n{\"at\": \"2026-12-02T01:00:00Z\", \"kind\": \"deviation\", \"detail\": {\"fault\": \"office-1\", \"what\": \"rewritten in the merge\"}}\n{\"at\": \"2026-12-02T00:00:00Z\", \"kind\": \"deviation\", \"detail\": {\"fault\": \"macbook-1\"}}\n"
+  },
+  "merge": {
+    "base": {
+      "meta_agent/failures.jsonl": "{\"at\": \"2026-12-01T00:00:00Z\", \"kind\": \"deviation\", \"detail\": {\"fault\": \"base-1\"}}\n"
+    },
+    "heads": [
+      {
+        "changes": [
+          {
+            "status": "M",
+            "path": "meta_agent/failures.jsonl"
+          }
+        ],
+        "texts": {
+          "meta_agent/failures.jsonl": "{\"at\": \"2026-12-01T00:00:00Z\", \"kind\": \"deviation\", \"detail\": {\"fault\": \"base-1\"}}\n{\"at\": \"2026-12-02T01:00:00Z\", \"kind\": \"deviation\", \"detail\": {\"fault\": \"office-1\"}}\n"
+        }
+      }
+    ]
+  }
+}

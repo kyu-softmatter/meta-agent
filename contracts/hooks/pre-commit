@@ -3,7 +3,10 @@
 # Install once per clone:  git config core.hooksPath contracts/hooks
 # Judges the tree this commit would make (the index, exported and judged by its own contracts: every card,
 # every bundle a build card points at, the task queue and the notes), and the index's paths against the
-# committer seat and the append-only roots (checks 6, 7, 20, 21). What other seats have lying unfinished in
+# committer seat and the append-only roots (checks 6, 7, 20, 21); while a merge is in progress, only the paths
+# whose merged content equals no parent's, since the rest was judged when its own line committed it. A merge
+# git makes without conflicts runs no pre-commit hook: `git merge --no-commit`, then `git commit`, brings it
+# here. What other seats have lying unfinished in
 # the working copy is not this commit's and is not judged here (the person, 2026-11-09); CI judges every
 # pushed tree in full.
 # --no-verify skips this hook. If that ever happens, the commit message says so (SMA 8.3).

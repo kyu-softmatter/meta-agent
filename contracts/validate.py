@@ -6,7 +6,8 @@ Usage
   python contracts/validate.py [TREE] [--checks 1,2,...] [--strict] [--quiet]
   python contracts/validate.py --staged                 # pre-commit: judges the tree the commit would make (the
                                                         # index, exported and judged by its own contracts) and
-                                                        # adds checks 6, 7, 20 and 21 on the index's paths
+                                                        # adds checks 6, 7, 20 and 21 on the index's paths;
+                                                        # in a merge, on the paths that equal no parent's
   python contracts/validate.py --commit-range A..B      # checks 6 and 7 over commits
   python contracts/validate.py --expect-fail            # every fixture under contracts/examples/rejected/ must be refused
   python contracts/validate.py --bundle PATH            # the B checks on one built bundle
@@ -677,9 +678,41 @@ def is_jsonl_log(c, path):
     return path.endswith("failures.jsonl") and path.startswith("meta_agent/requests/")
 
 
-def check7_changes(c, report, changes, label, old_new):
-    """changes: [(status, path)]; old_new(path) -> (old_text or None, new_text or None)."""
+def log_merge_problem(base, parents, new):
+    """A log a merge leaves: the merge base's content is its prefix, and the lines each parent appended after
+    the base stand in it in that parent's order and as that parent wrote them (others may stand between
+    them). None when it holds."""
+    base = base or ""
+    if not new.startswith(base):
+        return "the merge base's content is not a prefix of the merged content"
+    tail = new[len(base):].splitlines()
+    for i, text in enumerate(parents):
+        if text is None:
+            continue
+        if not text.startswith(base):
+            return "parent %d's content does not grow from the merge base's" % (i + 1)
+        at = 0
+        for line in text[len(base):].splitlines():
+            while at < len(tail) and tail[at] != line:
+                at += 1
+            if at == len(tail):
+                return "a line parent %d appended is not in the merged content as it wrote it: %s" % (i + 1, line[:120])
+            at += 1
+    return None
+
+
+def check7_changes(c, report, changes, label, old_new, merge_texts=None):
+    """changes: [(status, path)]; old_new(path) -> (old_text or None, new_text or None).
+    merge_texts(path) -> (base_text or None, [each parent's text or None]), given when a merge is judged: a
+    log is then judged against every parent and the merge base, not against the first parent alone."""
     for status, path in changes:
+        if is_jsonl_log(c, path) and status.startswith("M") and merge_texts is not None:
+            old, new = old_new(path)
+            base, parents = merge_texts(path)
+            msg = log_merge_problem(base, parents, new) if new is not None else None
+            if msg:
+                report.fail(7, label, "%s is a log and the merge rewrites it: %s" % (path, msg))
+            continue
         if is_jsonl_log(c, path) and status.startswith("M"):
             old, new = old_new(path)
             if old is not None and new is not None and not new.startswith(old):
@@ -721,7 +754,38 @@ def committer_email():
     return m.group(1) if m else ident
 
 
+def merge_heads():
+    """The commits a merge in progress brings in (.git/MERGE_HEAD, one per line), or [] when none is."""
+    path = git("rev-parse", "--git-path", "MERGE_HEAD").strip()
+    path = path if os.path.isabs(path) else os.path.join(GIT_REPO, path)
+    if not os.path.isfile(path):
+        return []
+    with open(path, "r", encoding="utf-8") as f:
+        return [line.strip() for line in f if line.strip()]
+
+
+def merge_own_changes(changes, differs, seats_texts=None):
+    """What of a merge is the merging seat's own writing.
+
+    changes: [(status, path)] of the merged tree against the first parent; differs: for each other parent,
+    the set of paths whose merged content differs from that parent's. A path that stands as one parent has
+    it was committed on that parent's line, where its own gate judged it, and is not the merging seat's;
+    only a path that equals no parent (a conflict resolution, an edit made during the merge) is. The seat
+    table is a parent's also when it is the union of the parents' tables (seats.merged_table_problems);
+    seats_texts() -> ([each parent's text], merged text) gives it.
+    """
+    own = [(st, p) for st, p in changes if all(p in d for d in differs)]
+    if seats_texts is not None and any(p == seat_rules.SEATS_REL for _, p in own):
+        parents, new = seats_texts()
+        if not seat_rules.merged_table_problems(parents, new):
+            own = [(st, p) for st, p in own if p != seat_rules.SEATS_REL]
+    return own
+
+
 def run_staged(c, report, checks=None):
+    heads = merge_heads()
+    if heads:
+        return run_staged_merge(c, report, heads, checks)
     email = committer_email()
     changes = parse_name_status(git("diff", "--cached", "--name-status", "-M"))
     label = "index (committer %s)" % email
@@ -737,6 +801,42 @@ def run_staged(c, report, checks=None):
     if checks is None or 21 in checks:
         check21_changes(c, report, email, changes, label)
     return len(changes)
+
+
+def run_staged_merge(c, report, heads, checks=None):
+    """--staged while a merge is in progress: checks 6, 7, 20 and 21 on the merging seat's own writing alone
+    (merge_own_changes). Renames are not followed, so a moved path is judged as its deletion and its addition."""
+    email = committer_email()
+    changes = parse_name_status(git("diff", "--cached", "--name-status", "--no-renames"))
+    differs = [{l for l in git("diff", "--cached", "--name-only", "--no-renames", h).splitlines() if l.strip()}
+               for h in heads]
+    base = git("merge-base", "--octopus", "HEAD", *heads, check=False).strip()
+
+    def show(rev, path):    # None where the revision holds no such path
+        if not rev:
+            return None
+        p = subprocess.run(["git", "show", "%s:%s" % (rev, path)], cwd=GIT_REPO, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        return p.stdout if p.returncode == 0 else None
+
+    def old_new(path):
+        return git("show", "HEAD:" + path, check=False), git("show", ":" + path, check=False)
+
+    def merge_texts(path):
+        return show(base, path), [show("HEAD", path)] + [show(h, path) for h in heads]
+
+    def seats_texts():
+        return merge_texts(seat_rules.SEATS_REL)[1], old_new(seat_rules.SEATS_REL)[1]
+    own = merge_own_changes(changes, differs, seats_texts)
+    label = "merge index (committer %s; %d of %d paths stand as a parent's line committed them)" % (
+        email, len(changes) - len(own), len(changes))
+    check6_changes(c, report, email, own, label, old_new=old_new, day=datetime.date.today().strftime("%Y%m%d"))
+    check7_changes(c, report, own, label, old_new, merge_texts=merge_texts)
+    if checks is None or 20 in checks:
+        check20_changes(c, report, email, own, label)
+    if checks is None or 21 in checks:
+        check21_changes(c, report, email, own, label)
+    return len(own)
 
 
 def run_commit_range(c, report, spec, checks=None):
@@ -2894,6 +2994,21 @@ def run_scenario(path, c, report, checks):
     sc = load_json(path)
     label = rel(path, REPO)
     changes = [(ch["status"], ch["path"]) for ch in sc.get("changes", [])]
+    merge_texts = None
+    if isinstance(sc.get("merge"), dict):
+        # a merge commit: "changes" are against the first parent ("old" its texts, "new" the merged ones);
+        # merge.heads[i].changes against each other parent and .texts its texts; merge.base the base's texts
+        heads = sc["merge"].get("heads", [])
+        differs = [{ch["path"] for ch in h.get("changes", [])} for h in heads]
+
+        def merge_texts(p):
+            return sc["merge"].get("base", {}).get(p), \
+                [sc.get("old", {}).get(p)] + [h.get("texts", {}).get(p) for h in heads]
+
+        def seats_texts():
+            return merge_texts(seat_rules.SEATS_REL)[1], sc.get("new", {}).get(seat_rules.SEATS_REL)
+        changes = merge_own_changes(changes, differs, seats_texts)
+        label += " (merge: %d of %d paths the merging seat's own)" % (len(changes), len(sc.get("changes", [])))
     if sc.get("check") == 6 and 6 in checks and isinstance(sc.get("seats"), dict):
         check6_table(sc["seats"], report, label)
     if sc.get("check") == 6 and 6 in checks and (changes or "seats" not in sc):
@@ -2910,7 +3025,7 @@ def run_scenario(path, c, report, checks):
     if sc.get("check") == 7 and 7 in checks:
         old = sc.get("old", {})
         new = sc.get("new", {})
-        check7_changes(c, report, changes, label, lambda p: (old.get(p), new.get(p)))
+        check7_changes(c, report, changes, label, lambda p: (old.get(p), new.get(p)), merge_texts=merge_texts)
 
 
 def head_sha():

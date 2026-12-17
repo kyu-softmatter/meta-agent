@@ -159,6 +159,39 @@ def _json(text):
         return None
 
 
+def merged_table_problems(parent_texts, new_text):
+    """Is the table a merge leaves the union of its parents' tables, and if not, how does it differ?
+
+    A merge brings in what each line committed, every commit of which its own gate judged; a union adds
+    nothing of the merging seat's. Each key other than seats stands as one parent has it, each seat entry
+    stands as one parent has it (the same name, the same content), and no parent's seat is dropped. An
+    empty list means the table is that union; anything else is the merging seat's own writing.
+    """
+    parents = [_json(t) for t in parent_texts]
+    new = _json(new_text)
+    if not isinstance(new, dict) or not parents or not all(isinstance(p, dict) for p in parents):
+        return ["the merged table or a parent's table is not a JSON object"]
+    out = []
+    for key in sorted(set(new).union(*parents) - {"seats"}):
+        if key in new:
+            ok = any(key in p and p[key] == new[key] for p in parents)
+        else:
+            ok = any(key not in p for p in parents)
+        if not ok:
+            out.append("%s stands in the merge as neither parent has it" % key)
+    names = [s.get("seat") for s in new.get("seats", []) if isinstance(s, dict)]
+    for name in sorted({n for n in names if names.count(n) > 1}, key=str):
+        out.append("%s is entered twice" % name)
+    for entry in new.get("seats", []):
+        if not any(entry in p.get("seats", []) for p in parents):
+            out.append("%s stands in the merge as neither parent has it" % (entry.get("seat") if isinstance(entry, dict) else entry))
+    for p in parents:
+        for entry in p.get("seats", []):
+            if isinstance(entry, dict) and entry.get("seat") not in names:
+                out.append("%s, which a parent holds, is dropped" % entry.get("seat"))
+    return out
+
+
 def self_registration(old_text, new_text, email, yyyymmdd=None):
     """Is this change to seats.json a session adding its own entry, and if so what is wrong with it?
 
